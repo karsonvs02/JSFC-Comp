@@ -3,52 +3,60 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fitness League</title>
+<title>John Suzuki Fan Club</title>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{--blue:#4b9cd3;--navy:#13294b;--gray:#eef1f4;--line:#cfd6de}
+:root{--blue:#4b9cd3;--navy:#13294b;--gray:#eef1f4;--line:#d5dce4}
 *{box-sizing:border-box}
 body{margin:0;background:var(--gray);color:var(--navy);font:16px/1.5 Barlow,sans-serif}
-header{background:var(--blue);border-bottom:8px solid var(--navy);padding:1rem;text-align:center}
-h1,h2,.score{font-family:'Barlow Condensed',sans-serif;margin:0}
-h1{font-size:3rem}
+header{background:linear-gradient(135deg,var(--blue),#2f6f9f 60%,var(--navy));color:#fff;padding:1.6rem 1rem;text-align:center}
+h1,h2,.score{font-family:'Barlow Condensed',sans-serif;margin:0;line-height:1.1}
+h1{font-size:clamp(2.2rem,9vw,3.4rem)}
 .wrap{max-width:36rem;margin:auto;padding:1rem}
-nav{display:flex;gap:4px}
-input,select,button{font:inherit;color:var(--navy);background:#fff;border:1px solid var(--line);border-radius:6px;padding:.55rem}
-button{cursor:pointer;font-weight:600}
-nav button{flex:1}
+input,select,button,textarea{font:inherit;color:var(--navy);background:#fff;border:1px solid var(--line);border-radius:10px;padding:.6rem;transition:.2s}
+button{cursor:pointer;font-weight:600}button:hover{transform:translateY(-1px);box-shadow:0 4px 10px #13294b22}
+textarea{width:100%}
+nav{display:flex;gap:4px;position:sticky;top:0;background:var(--gray);padding:.5rem 0}
+nav button{flex:1;padding:.5rem .2rem}
 nav button.on,.primary{background:var(--navy);color:#fff}
-.card,details{background:#fff;border:1px solid var(--line);border-radius:8px;padding:.8rem;margin:.75rem 0}
-summary{display:grid;grid-template-columns:1fr auto 1fr;gap:.5rem;align-items:center;cursor:pointer;list-style:none}
+section{animation:in .3s}@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.card,details{background:#fff;border-radius:14px;padding:1rem;margin:.75rem 0;box-shadow:0 2px 12px #13294b14}
+summary{display:grid;grid-template-columns:1fr auto 1fr;gap:.5rem;align-items:center;cursor:pointer;list-style:none;font-weight:600}
 summary span:last-child{text-align:right}.score{font-size:2rem;color:var(--blue)}
-table{width:100%;border-collapse:collapse}td,th{padding:.4rem;border-bottom:1px solid var(--line);text-align:left}
-label{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin:.4rem 0}
-label input{width:7rem}
+table{width:100%;border-collapse:collapse}td,th{padding:.45rem;border-bottom:1px solid var(--line);text-align:left}
+.check{display:flex;gap:.8rem;align-items:center;border:2px solid var(--line);border-radius:12px;padding:.7rem;margin:.5rem 0;cursor:pointer;transition:.2s}
+.check:has(:checked){border-color:var(--blue);background:#e8f3fb}
+.check input{width:1.3rem;height:1.3rem;accent-color:var(--blue)}
+.check b{margin-left:auto}
+.row{display:flex;justify-content:space-between;align-items:center;gap:.5rem}
 small{color:#5b6776}
 </style>
 </head>
 <body>
-<header><h1>Fitness League</h1></header>
+<header><h1>John Suzuki Fan Club</h1><div id="sub">4-week beta season</div></header>
 <div class="wrap">
 <p id="status">Loading…</p>
 <button id="signin" class="primary" hidden>Sign in with Google</button>
 <main id="app" hidden>
-<nav><button data-tab="matchups" class="on">Matchups</button><button data-tab="log">Log</button><button data-tab="standings">Standings</button><button data-tab="rules">Scoring</button></nav>
+<nav><button data-tab="matchups" class="on">Matchups</button><button data-tab="log">Check-in</button><button data-tab="poll">Poll</button><button data-tab="standings">Standings</button></nav>
 <section id="matchups">
-  <label><button id="prev">Previous</button><h2 id="week"></h2><button id="next">Next</button></label>
+  <div class="row"><button id="prev">‹</button><h2 id="week"></h2><button id="next">›</button></div>
   <div id="games"></div>
-  <div class="card"><h2>Recent activity</h2><div id="feed"></div></div>
 </section>
 <section id="log" hidden><div class="card">
-  <label>Day <select id="day"><option value="0">Today</option><option value="1">Yesterday</option></select></label>
+  <div class="row"><h2>Daily check-in</h2><select id="day"><option value="0">Today</option><option value="1">Yesterday</option></select></div>
   <div id="fields"></div>
   <p id="preview"></p>
-  <button id="save" class="primary">Save workout</button>
+  <button id="save" class="primary">Save day</button>
 </div></section>
-<section id="standings" hidden><div class="card"><table id="table"></table></div>
-  <div class="card"><label>Team name <input id="nick" maxlength="24"></label><button id="rename">Save name</button></div>
+<section id="poll" hidden>
+  <div class="card"><h2>Proudest achievement</h2><p id="pollnote"></p>
+    <div id="pollform"><textarea id="ach" rows="3" maxlength="200" placeholder="This week I…"></textarea><button id="submit" class="primary">Submit</button></div></div>
+  <div id="ballot"></div>
 </section>
-<section id="rules" hidden><div class="card"><table id="scoring"></table></div></section>
+<section id="standings" hidden><div class="card"><p id="champ"></p><table id="table"></table></div>
+  <div class="card row"><input id="nick" maxlength="24" placeholder="Team name"><button id="rename">Save name</button></div>
+</section>
 </main>
 </div>
 <script type="module">
@@ -62,16 +70,11 @@ const config = {
   measurementId: "G-H1LPNP6NXW"
 };
 const start = new Date(2027, 0, 4); // first Monday of the season
-
-// Edit scoring here: [id, label, amount needed, points earned, daily max]
-const CATS = [
-  ['cardio','Cardio minutes (not running)',10,1,180],
-  ['miles','Miles run',1,2,26],
-  ['sets','Strength sets',3,1,60],
-  ['sport','Sports minutes',15,1,180],
-  ['mobility','Stretching or yoga minutes',15,1,60],
-  ['steps','Steps',2000,1,30000],
-  ['sleep','Slept 7+ hours (1 = yes)',1,2,1]
+const WEEKS = 4, BONUS = [5,3,1];
+const ITEMS = [ // [id, label, points]
+  ['gym','Gym (30+ min)',1],['cardio','Cardio (30+ min)',1],['quiet','Quiet time (30+ min)',1],
+  ['reading','Reading (30+ min)',1],['hobby','Hobby (15+ min)',1],
+  ['screen','Over 3 hours of screen time',-1],['drinks','More than 3 alcoholic drinks',-1]
 ];
 
 const $ = id => document.getElementById(id);
@@ -79,60 +82,83 @@ const esc = s => String(s).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
 const ymd = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const weekOf = s => { const [y,m,d] = s.split('-').map(Number);
   return Math.floor(Math.round((new Date(y,m-1,d) - start) / 864e5) / 7); };
-const amount = (w,c) => Math.min(c[4], Math.max(0, Number(w.counts?.[c[0]]) || 0));
-const catPoints = (w,c) => Math.floor(amount(w,c) / c[2]) * c[3];
-const points = w => CATS.reduce((t,c) => t + catPoints(w,c), 0);
 const now = () => weekOf(ymd(new Date()));
-let me, players = [], workouts = [], save, rename, week = Math.max(now(), 0);
+const points = w => ITEMS.reduce((t,[id,,p]) => t + (w.counts?.[id] === 1 ? p : 0), 0);
+let me, players = [], days = [], entries = [], votes = [], put, dirty = false;
+let week = Math.min(now(), WEEKS-1);
 
-function pairs(k) { // round robin
+const name = id => esc(players.find(p => p.id === id)?.name ?? 'League average');
+const inWeek = (id,k) => days.filter(w => w.uid === id && weekOf(w.date) === k);
+const tally = (uid,k) => votes.filter(v => v.week === k && v.choice === uid).length;
+function bonus(uid,k) { // counts once the week is over; ties share the higher prize
+  const n = tally(uid,k);
+  if (k >= now() || !n || !entries.some(e => e.week === k && e.uid === uid)) return 0;
+  return BONUS[entries.filter(e => e.week === k && tally(e.uid,k) > n).length] ?? 0;
+}
+const total = (id,k) => inWeek(id,k).reduce((t,w) => t + points(w), bonus(id,k));
+// With an odd number of players, one plays the average of the others (id null).
+const score = (id,k,other) => id ? total(id,k)
+  : Math.round(10 * players.filter(p => p.id !== other).reduce((t,p) => t + total(p.id,k), 0) / Math.max(1, players.length-1)) / 10;
+function pairs(k) {
   const ids = players.map(p => p.id).sort();
   if (ids.length % 2) ids.push(null);
   if (ids.length < 2) return [];
-  const [first, ...rest] = ids, r = k % rest.length;
+  const [first, ...rest] = ids, r = ((k % rest.length) + rest.length) % rest.length;
   const o = [first, ...rest.slice(r), ...rest.slice(0, r)];
-  return Array.from({length: o.length/2}, (_, i) => [o[i], o[o.length-1-i]]);
+  return Array.from({length: o.length/2}, (_, i) => [o[i], o[o.length-1-i]]).map(([a,b]) => a ? [a,b] : [b,a]);
 }
-const inWeek = (id,k) => workouts.filter(w => w.uid === id && weekOf(w.date) === k);
-const score = (id,k) => inWeek(id,k).reduce((t,w) => t + points(w), 0);
-const name = id => esc(players.find(p => p.id === id)?.name ?? 'Bye');
 
 function render() {
-  $('week').textContent = `Week ${week+1}` + (now() < 0 ? ' (preseason)' : '');
+  const cur = now();
+  $('week').textContent = week < 0 ? 'Preseason (test)' : `Week ${week+1} of ${WEEKS}`;
   const open = [...document.querySelectorAll('details')].map(d => d.open);
   $('games').innerHTML = pairs(week).map(([a,b],i) => {
-    const sum = (id,c) => inWeek(id,week).reduce((t,w) => t + catPoints(w,c), 0);
-    const rows = CATS.map(c => `<tr><td>${sum(a,c)}</td><td>${c[1]}</td><td>${sum(b,c)}</td></tr>`).join('');
-    return `<details ${open[i]?'open':''}><summary><span>${name(a)}</span><span class="score">${score(a,week)} – ${score(b,week)}</span><span>${name(b)}</span></summary><table>${rows}</table></details>`;
+    const n = (id,item) => id ? inWeek(id,week).filter(w => w.counts?.[item] === 1).length : '–';
+    const rows = ITEMS.map(([id,label]) => `<tr><td>${n(a,id)}</td><td>${label}</td><td>${n(b,id)}</td></tr>`).join('')
+      + `<tr><td>${bonus(a,week)}</td><td>Poll bonus</td><td>${b ? bonus(b,week) : '–'}</td></tr>`;
+    return `<details ${open[i]?'open':''}><summary><span>${name(a)}</span><span class="score">${score(a,week,b)} : ${score(b,week,a)}</span><span>${name(b)}</span></summary><table>${rows}</table></details>`;
   }).join('');
-  $('feed').innerHTML = [...workouts].sort((a,b) => b.date.localeCompare(a.date)).slice(0,8)
-    .map(w => `<p>${name(w.uid)} earned ${points(w)} points <small>${esc(w.date)}</small></p>`).join('') || '<p>No workouts yet. Log the first one.</p>';
-  const rec = Object.fromEntries(players.map(p => [p.id, {w:0,l:0,t:0,pts:0}]));
-  for (const w of workouts) if (rec[w.uid] && weekOf(w.date) >= 0) rec[w.uid].pts += points(w);
-  for (let k = 0; k < now(); k++) for (const [a,b] of pairs(k)) {
-    if (!a || !b) continue;
-    const d = score(a,k) - score(b,k);
-    if (!d) { rec[a].t++; rec[b].t++; } else { rec[d>0?a:b].w++; rec[d>0?b:a].l++; }
+
+  const rec = players.map(p => ({id:p.id, w:0, l:0, t:0, pts:0}));
+  for (let k = 0; k < Math.min(cur, WEEKS); k++) for (const [a,b] of pairs(k)) {
+    const sa = score(a,k,b), sb = score(b,k,a);
+    for (const [id,x,y] of [[a,sa,sb],[b,sb,sa]]) {
+      const r = rec.find(r => r.id === id);
+      if (r) r[x > y ? 'w' : x < y ? 'l' : 't']++;
+    }
   }
-  $('table').innerHTML = '<tr><th>Player</th><th>W-L-T</th><th>Points</th></tr>' +
-    Object.entries(rec).sort(([,x],[,y]) => y.w - x.w || y.pts - x.pts)
-    .map(([id,r]) => `<tr><td>${name(id)}</td><td>${r.w}-${r.l}-${r.t}</td><td>${r.pts}</td></tr>`).join('');
+  for (const r of rec) for (let k = 0; k < WEEKS; k++) r.pts += total(r.id,k);
+  rec.sort((x,y) => (y.w + y.t/2) - (x.w + x.t/2) || y.pts - x.pts);
+  $('champ').textContent = cur >= WEEKS && rec.length ? `Season champion: ${players.find(p => p.id === rec[0].id).name} 🏆` : '';
+  $('table').innerHTML = '<tr><th>Team</th><th>W-L-T</th><th>Points</th></tr>' +
+    rec.map(r => `<tr><td>${name(r.id)}</td><td>${r.w}-${r.l}-${r.t}</td><td>${r.pts}</td></tr>`).join('');
+
+  const sunday = new Date().getDay() === 0 && cur < WEEKS;
+  $('pollform').hidden = !sunday;
+  const mine = entries.find(e => e.week === cur && e.uid === me);
+  if (mine && document.activeElement !== $('ach') && !$('ach').value) $('ach').value = mine.text;
+  $('pollnote').textContent = sunday ? 'Submit and vote before midnight. You can change either until then. 1st +5, 2nd +3, 3rd +1.' : 'Opens Sunday. Last week’s results are below.';
+  const shown = sunday ? cur : Math.min(cur-1, WEEKS-1);
+  const vote = votes.find(v => v.week === shown && v.uid === me)?.choice;
+  $('ballot').innerHTML = entries.filter(e => e.week === shown)
+    .sort((a,b) => sunday ? 0 : tally(b.uid,shown) - tally(a.uid,shown))
+    .map(e => `<div class="card"><b>${name(e.uid)}</b><p>${esc(e.text)}</p>${
+      !sunday ? `${tally(e.uid,shown)} votes, +${bonus(e.uid,shown)}`
+      : e.uid === me ? '<small>Your entry</small>'
+      : `<button data-vote="${esc(e.uid)}" class="${vote === e.uid ? 'primary' : ''}">${vote === e.uid ? 'Voted ✓' : 'Vote'}</button>`}</div>`).join('');
 }
 
 const dayKey = () => { const d = new Date(); d.setDate(d.getDate() - +$('day').value); return ymd(d); };
-const formCounts = () => Object.fromEntries(CATS.map(c => [c[0], Math.min(c[4], Math.max(0, +$(c[0]).value || 0))]));
-const preview = () => $('preview').textContent = `This day is worth ${points({counts: formCounts()})} points.`;
-let dirty = false;
+const formCounts = () => Object.fromEntries(ITEMS.map(([id]) => [id, $(id).checked ? 1 : 0]));
+const preview = () => $('preview').textContent = `This day: ${points({counts: formCounts()})} points`;
 function fill() {
-  const w = workouts.find(x => x.uid === me && x.date === dayKey()) || {};
-  for (const c of CATS) $(c[0]).value = amount(w,c);
+  const w = days.find(x => x.uid === me && x.date === dayKey());
+  for (const [id] of ITEMS) $(id).checked = w?.counts?.[id] === 1;
   dirty = false; preview();
 }
-$('fields').innerHTML = CATS.map(c => `<label>${c[1]}<input id="${c[0]}" type="number" min="0" max="${c[4]}" step="any"></label>`).join('');
-$('fields').oninput = () => { dirty = true; preview(); };
+$('fields').innerHTML = ITEMS.map(([id,label,p]) => `<label class="check"><input type="checkbox" id="${id}">${label}<b>${p > 0 ? '+' : ''}${p}</b></label>`).join('');
+$('fields').onchange = () => { dirty = true; preview(); };
 $('day').onchange = fill;
-$('scoring').innerHTML = '<tr><th>Category</th><th>Points</th><th>Daily max</th></tr>' +
-  CATS.map(c => `<tr><td>${c[1]}</td><td>${c[3]} per ${c[2]}</td><td>${c[4]}</td></tr>`).join('');
 document.querySelector('nav').onclick = e => {
   if (!e.target.dataset.tab) return;
   for (const b of document.querySelectorAll('nav button')) {
@@ -140,33 +166,35 @@ document.querySelector('nav').onclick = e => {
   }
   $('status').textContent = '';
 };
-$('prev').onclick = () => { week = Math.max(0, week-1); render(); };
-$('next').onclick = () => { week++; render(); };
+$('prev').onclick = () => { week = Math.max(Math.min(now(), 0), week-1); render(); };
+$('next').onclick = () => { week = Math.min(WEEKS-1, week+1); render(); };
 const attempt = async (fn, ok) => {
   try { await fn(); $('status').textContent = ok; }
   catch { $('status').textContent = 'Not saved. Check your connection and Firestore rules.'; }
 };
-$('save').onclick = () => attempt(async () => { await save({uid: me, date: dayKey(), counts: formCounts()}); dirty = false; }, 'Workout saved.');
-$('rename').onclick = () => { const n = $('nick').value.trim(); if (n) attempt(() => rename(n), 'Name saved.'); };
+$('save').onclick = () => attempt(async () => { await put('workouts', `${me}_${dayKey()}`, {uid: me, date: dayKey(), counts: formCounts()}); dirty = false; }, 'Day saved.');
+$('submit').onclick = () => { const text = $('ach').value.trim();
+  if (text && new Date().getDay() === 0) attempt(() => put('entries', `${now()}_${me}`, {uid: me, week: now(), text}), 'Submitted.'); };
+$('ballot').onclick = e => { const choice = e.target.dataset.vote;
+  if (choice && new Date().getDay() === 0) attempt(() => put('votes', `${now()}_${me}`, {uid: me, week: now(), choice}), 'Vote saved.'); };
+$('rename').onclick = () => { const n = $('nick').value.trim(); if (n) attempt(() => put('players', me, {name: n}), 'Name saved.'); };
 const refresh = () => { render(); if (!dirty) fill(); };
-const ready = () => { $('app').hidden = false; $('signin').hidden = true; $('status').textContent = ''; refresh(); };
 
 const v = 'https://www.gstatic.com/firebasejs/10.12.2/firebase-';
 const [A, U, F] = await Promise.all(['app','auth','firestore'].map(x => import(v + x + '.js')));
 const app = A.initializeApp(config), auth = U.getAuth(app), db = F.getFirestore(app);
-const fail = () => $('status').textContent = 'Could not load the league. Is your email on the list?';
+const fail = () => $('status').textContent = 'Could not load the league. Check your email list and Firestore rules.';
 $('signin').onclick = () => U.signInWithPopup(auth, new U.GoogleAuthProvider()).catch(fail);
-save = w => F.setDoc(F.doc(db,'workouts',`${w.uid}_${w.date}`), w);
+put = (c,id,data) => F.setDoc(F.doc(db,c,id), data);
+const watch = (c, set) => F.onSnapshot(F.collection(db,c), s => { set(s.docs.map(d => ({id:d.id, ...d.data()}))); refresh(); }, fail);
 U.onAuthStateChanged(auth, async user => {
   if (!user) { $('status').textContent = 'Sign in to join the league.'; $('signin').hidden = false; return; }
   me = user.uid;
-  const mine = F.doc(db,'players',me);
-  rename = n => F.setDoc(mine, {name: n});
   try {
-    if (!(await F.getDoc(mine)).exists()) await rename(user.displayName || 'Player');
-    F.onSnapshot(F.collection(db,'players'), s => { players = s.docs.map(d => ({id:d.id, ...d.data()})); refresh(); }, fail);
-    F.onSnapshot(F.collection(db,'workouts'), s => { workouts = s.docs.map(d => d.data()); refresh(); }, fail);
-    ready();
+    if (!(await F.getDoc(F.doc(db,'players',me))).exists()) await put('players', me, {name: user.displayName || 'Player'});
+    watch('players', d => players = d); watch('workouts', d => days = d);
+    watch('entries', d => entries = d); watch('votes', d => votes = d);
+    $('app').hidden = false; $('signin').hidden = true; $('status').textContent = ''; refresh();
   } catch { fail(); }
 });
 </script>

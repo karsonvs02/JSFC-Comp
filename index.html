@@ -30,6 +30,14 @@ table{width:100%;border-collapse:collapse}td,th{padding:.45rem;border-bottom:1px
 .check b{margin-left:auto}
 .row{display:flex;justify-content:space-between;align-items:center;gap:.5rem}
 small{color:#5b6776}
+.slides{display:flex;gap:.75rem;overflow-x:auto;scroll-snap-type:x mandatory;align-items:flex-start;scrollbar-width:none}
+.slide{flex:0 0 100%;scroll-snap-align:start}
+.head{display:grid;grid-template-columns:1fr 1fr;gap:1rem;font-weight:600}
+.head>div:last-child{text-align:right}
+.box td{text-align:center}.box td:first-child,.box td:last-child{width:3.5rem;font-weight:600}
+.box tr:last-child td{font-size:1.2rem;border-bottom:0}
+#dots{text-align:center}#dots button{width:.8rem;height:.8rem;padding:0;margin:0 .25rem;border-radius:50%;background:var(--line);border:0}
+#dots button.on{background:var(--navy)}
 </style>
 </head>
 <body>
@@ -41,7 +49,8 @@ small{color:#5b6776}
 <nav><button data-tab="matchups" class="on">Matchups</button><button data-tab="log">Check-in</button><button data-tab="poll">Poll</button><button data-tab="standings">Standings</button></nav>
 <section id="matchups">
   <div class="row"><button id="prev">‹</button><h2 id="week"></h2><button id="next">›</button></div>
-  <div id="games"></div>
+  <div id="games" class="slides"></div>
+  <div id="dots"></div>
 </section>
 <section id="log" hidden><div class="card">
   <div class="row"><h2>Daily check-in</h2><select id="day"><option value="0">Today</option><option value="1">Yesterday</option></select></div>
@@ -87,7 +96,8 @@ const points = w => ITEMS.reduce((t,[id,,p]) => t + (w.counts?.[id] === 1 ? p : 
 let me, players = [], days = [], entries = [], votes = [], put, dirty = false;
 let week = Math.min(now(), WEEKS-1);
 
-const name = id => esc(players.find(p => p.id === id)?.name ?? 'League average');
+const name = id => { const p = players.find(p => p.id === id);
+  return p ? `${esc(p.name)}<br><small>${esc(p.real ?? '')}</small>` : 'League average'; };
 const inWeek = (id,k) => days.filter(w => w.uid === id && weekOf(w.date) === k);
 const tally = (uid,k) => votes.filter(v => v.week === k && v.choice === uid).length;
 function bonus(uid,k) { // counts once the week is over; ties share the higher prize
@@ -108,16 +118,29 @@ function pairs(k) {
   return Array.from({length: o.length/2}, (_, i) => [o[i], o[o.length-1-i]]).map(([a,b]) => a ? [a,b] : [b,a]);
 }
 
+const step = () => $('games').clientWidth + 12;
+const dot = () => { const i = Math.round($('games').scrollLeft / (step() || 1));
+  [...$('dots').children].forEach((d,n) => d.classList.toggle('on', n === i)); };
+
 function render() {
   const cur = now();
   $('week').textContent = week < 0 ? 'Preseason (test)' : `Week ${week+1} of ${WEEKS}`;
-  const open = [...document.querySelectorAll('details')].map(d => d.open);
-  $('games').innerHTML = pairs(week).map(([a,b],i) => {
-    const n = (id,item) => id ? inWeek(id,week).filter(w => w.counts?.[item] === 1).length : '–';
-    const rows = ITEMS.map(([id,label]) => `<tr><td>${n(a,id)}</td><td>${label}</td><td>${n(b,id)}</td></tr>`).join('')
-      + `<tr><td>${bonus(a,week)}</td><td>Poll bonus</td><td>${b ? bonus(b,week) : '–'}</td></tr>`;
-    return `<details ${open[i]?'open':''}><summary><span>${name(a)}</span><span class="score">${score(a,week,b)} : ${score(b,week,a)}</span><span>${name(b)}</span></summary><table>${rows}</table></details>`;
-  }).join('');
+  const all = [...ITEMS.map(([id,label,p]) => [label, w => w.counts?.[id] === 1 ? p : 0]), ['Poll bonus']];
+  const cell = (id,other,[,f]) => {
+    const one = u => f ? inWeek(u,week).reduce((t,w) => t + f(w), 0) : bonus(u,week);
+    if (id) return one(id);
+    const rest = players.filter(p => p.id !== other);
+    return Math.round(10 * rest.reduce((t,p) => t + one(p.id), 0) / Math.max(1, rest.length)) / 10;
+  };
+  const left = $('games').scrollLeft;
+  const games = pairs(week).sort((x,y) => y.includes(me) - x.includes(me));
+  $('games').innerHTML = games.map(([a,b]) => `<div class="slide card">
+    <div class="head"><div>${name(a)}<div class="score">${score(a,week,b)}</div></div><div>${name(b)}<div class="score">${score(b,week,a)}</div></div></div>
+    <table class="box">${all.map(c => `<tr><td>${cell(a,b,c)}</td><td>${c[0]}</td><td>${cell(b,a,c)}</td></tr>`).join('')}
+    <tr><td>${score(a,week,b)}</td><td>Total</td><td>${score(b,week,a)}</td></tr></table></div>`).join('');
+  $('games').scrollLeft = left;
+  $('dots').innerHTML = games.map((g,i) => `<button data-i="${i}" aria-label="Matchup ${i+1}"></button>`).join('');
+  dot();
 
   const rec = players.map(p => ({id:p.id, w:0, l:0, t:0, pts:0}));
   for (let k = 0; k < Math.min(cur, WEEKS); k++) for (const [a,b] of pairs(k)) {
@@ -166,8 +189,10 @@ document.querySelector('nav').onclick = e => {
   }
   $('status').textContent = '';
 };
-$('prev').onclick = () => { week = Math.max(Math.min(now(), 0), week-1); render(); };
-$('next').onclick = () => { week = Math.min(WEEKS-1, week+1); render(); };
+$('games').onscroll = dot;
+$('dots').onclick = e => { if (e.target.dataset.i) $('games').scrollTo({left: e.target.dataset.i * step(), behavior: 'smooth'}); };
+$('prev').onclick = () => { $('games').scrollLeft = 0; week = Math.max(Math.min(now(), 0), week-1); render(); };
+$('next').onclick = () => { $('games').scrollLeft = 0; week = Math.min(WEEKS-1, week+1); render(); };
 const attempt = async (fn, ok) => {
   try { await fn(); $('status').textContent = ok; }
   catch { $('status').textContent = 'Not saved. Check your connection and Firestore rules.'; }
@@ -177,7 +202,7 @@ $('submit').onclick = () => { const text = $('ach').value.trim();
   if (text && new Date().getDay() === 0) attempt(() => put('entries', `${now()}_${me}`, {uid: me, week: now(), text}), 'Submitted.'); };
 $('ballot').onclick = e => { const choice = e.target.dataset.vote;
   if (choice && new Date().getDay() === 0) attempt(() => put('votes', `${now()}_${me}`, {uid: me, week: now(), choice}), 'Vote saved.'); };
-$('rename').onclick = () => { const n = $('nick').value.trim(); if (n) attempt(() => put('players', me, {name: n}), 'Name saved.'); };
+$('rename').onclick = () => { const n = $('nick').value.trim(); if (n) attempt(() => put('players', me, {name: n, real: auth.currentUser.displayName || ''}), 'Name saved.'); };
 const refresh = () => { render(); if (!dirty) fill(); };
 
 const v = 'https://www.gstatic.com/firebasejs/10.12.2/firebase-';
@@ -191,7 +216,8 @@ U.onAuthStateChanged(auth, async user => {
   if (!user) { $('status').textContent = 'Sign in to join the league.'; $('signin').hidden = false; return; }
   me = user.uid;
   try {
-    if (!(await F.getDoc(F.doc(db,'players',me))).exists()) await put('players', me, {name: user.displayName || 'Player'});
+    const old = (await F.getDoc(F.doc(db,'players',me))).data();
+    await put('players', me, {name: old?.name || user.displayName || 'Player', real: user.displayName || ''});
     watch('players', d => players = d); watch('workouts', d => days = d);
     watch('entries', d => entries = d); watch('votes', d => votes = d);
     $('app').hidden = false; $('signin').hidden = true; $('status').textContent = ''; refresh();

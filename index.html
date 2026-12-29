@@ -6,35 +6,52 @@
 <title>Fitness League</title>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:#eef3f0;--card:#fff;--ink:#14261f;--line:#c4d3cb;--turf:#1f6b48;--flag:#f2c230}
-@media(prefers-color-scheme:dark){:root{--bg:#10201a;--card:#182c24;--ink:#e8f1ec;--line:#33493f}}
-body{margin:0 auto;max-width:34rem;padding:1rem;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,sans-serif}
-h1,h2,.score{font-family:'Barlow Condensed',sans-serif;margin:.2em 0}
-h1{font-size:2.6rem;border-bottom:6px solid var(--flag)}
-section{margin-top:1.5rem}
-.game{display:grid;grid-template-columns:1fr auto 1fr;gap:.5rem;align-items:center;background:var(--turf);color:#fff;padding:.6rem .8rem;margin:.5rem 0;border-radius:6px}
-.game span:last-child{text-align:right}.score{font-size:2rem;color:var(--flag)}
-table{width:100%;border-collapse:collapse;background:var(--card)}td,th{padding:.4rem;border-bottom:1px solid var(--line);text-align:left}
-input,button{font:inherit;padding:.6rem;border-radius:6px;border:1px solid var(--line);box-sizing:border-box;width:100%;margin:.25rem 0;background:var(--card);color:var(--ink)}
-button{background:var(--flag);color:#14261f;font-weight:600;cursor:pointer}
+:root{--blue:#4b9cd3;--navy:#13294b;--gray:#eef1f4;--line:#cfd6de}
+*{box-sizing:border-box}
+body{margin:0;background:var(--gray);color:var(--navy);font:16px/1.5 Barlow,sans-serif}
+header{background:var(--blue);border-bottom:8px solid var(--navy);padding:1rem;text-align:center}
+h1,h2,.score{font-family:'Barlow Condensed',sans-serif;margin:0}
+h1{font-size:3rem}
+.wrap{max-width:36rem;margin:auto;padding:1rem}
+nav{display:flex;gap:4px}
+input,select,button{font:inherit;color:var(--navy);background:#fff;border:1px solid var(--line);border-radius:6px;padding:.55rem}
+button{cursor:pointer;font-weight:600}
+nav button{flex:1}
+nav button.on,.primary{background:var(--navy);color:#fff}
+.card,details{background:#fff;border:1px solid var(--line);border-radius:8px;padding:.8rem;margin:.75rem 0}
+summary{display:grid;grid-template-columns:1fr auto 1fr;gap:.5rem;align-items:center;cursor:pointer;list-style:none}
+summary span:last-child{text-align:right}.score{font-size:2rem;color:var(--blue)}
+table{width:100%;border-collapse:collapse}td,th{padding:.4rem;border-bottom:1px solid var(--line);text-align:left}
+label{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin:.4rem 0}
+label input{width:7rem}
+small{color:#5b6776}
 </style>
 </head>
 <body>
-<h1>Fitness League</h1>
+<header><h1>Fitness League</h1></header>
+<div class="wrap">
 <p id="status">Loading…</p>
-<button id="signin" hidden>Sign in with Google</button>
+<button id="signin" class="primary" hidden>Sign in with Google</button>
 <main id="app" hidden>
-  <section><h2 id="week"></h2><div id="games"></div></section>
-  <section><h2>Log today’s workout</h2>
-    <label>Cardio minutes <input id="min" type="number" min="0" max="180" value="0"></label>
-    <label>Working sets <input id="sets" type="number" min="0" max="60" value="0"></label>
-    <button id="save">Save workout</button>
-    <small>1 point per 10 cardio minutes, 1 per 3 sets. Saving again today replaces your entry.</small>
-  </section>
-  <section><h2>Standings</h2><table id="table"></table></section>
+<nav><button data-tab="matchups" class="on">Matchups</button><button data-tab="log">Log</button><button data-tab="standings">Standings</button><button data-tab="rules">Scoring</button></nav>
+<section id="matchups">
+  <label><button id="prev">Previous</button><h2 id="week"></h2><button id="next">Next</button></label>
+  <div id="games"></div>
+  <div class="card"><h2>Recent activity</h2><div id="feed"></div></div>
+</section>
+<section id="log" hidden><div class="card">
+  <label>Day <select id="day"><option value="0">Today</option><option value="1">Yesterday</option></select></label>
+  <div id="fields"></div>
+  <p id="preview"></p>
+  <button id="save" class="primary">Save workout</button>
+</div></section>
+<section id="standings" hidden><div class="card"><table id="table"></table></div>
+  <div class="card"><label>Team name <input id="nick" maxlength="24"></label><button id="rename">Save name</button></div>
+</section>
+<section id="rules" hidden><div class="card"><table id="scoring"></table></div></section>
 </main>
+</div>
 <script type="module">
-// 1. Paste your Firebase config here. While it is null, the page runs as a demo.
 const config = {
   apiKey: "AIzaSyCQUh9f0uEu5RDmAX2Zyn5Eavter5Zuw5c",
   authDomain: "jsfc-3e710.firebaseapp.com",
@@ -44,81 +61,114 @@ const config = {
   appId: "1:1029556071781:web:dff04ba5609872378b458c",
   measurementId: "G-H1LPNP6NXW"
 };
-// 2. Set the first Monday of the season (year, month 0-11, day).
-const start = new Date(2027, 0, 4);
+const start = new Date(2027, 0, 4); // first Monday of the season
+
+// Edit scoring here: [id, label, amount needed, points earned, daily max]
+const CATS = [
+  ['cardio','Cardio minutes (not running)',10,1,180],
+  ['miles','Miles run',1,2,26],
+  ['sets','Strength sets',3,1,60],
+  ['sport','Sports minutes',15,1,180],
+  ['mobility','Stretching or yoga minutes',15,1,60],
+  ['steps','Steps',2000,1,30000],
+  ['sleep','Slept 7+ hours (1 = yes)',1,2,1]
+];
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
 const ymd = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-const weekOf = d => { const [y,m,n] = d.split('-').map(Number);
-  return Math.floor(Math.round((new Date(y,m-1,n) - start) / 864e5) / 7); };
-const points = w => Math.floor(w.minutes/10) + Math.floor(w.sets/3);
-let me, players = [], workouts = [], save;
+const weekOf = s => { const [y,m,d] = s.split('-').map(Number);
+  return Math.floor(Math.round((new Date(y,m-1,d) - start) / 864e5) / 7); };
+const amount = (w,c) => Math.min(c[4], Math.max(0, Number(w.counts?.[c[0]]) || 0));
+const catPoints = (w,c) => Math.floor(amount(w,c) / c[2]) * c[3];
+const points = w => CATS.reduce((t,c) => t + catPoints(w,c), 0);
+const now = () => weekOf(ymd(new Date()));
+let me, players = [], workouts = [], save, rename, week = Math.max(now(), 0);
 
-// Round robin: player 0 stays put, everyone else rotates.
-function pairs(week) {
+function pairs(k) { // round robin
   const ids = players.map(p => p.id).sort();
   if (ids.length % 2) ids.push(null);
   if (ids.length < 2) return [];
-  const [first, ...rest] = ids, r = week % rest.length;
-  const order = [first, ...rest.slice(r), ...rest.slice(0, r)];
-  return Array.from({length: order.length/2}, (_, i) => [order[i], order[order.length-1-i]]);
+  const [first, ...rest] = ids, r = k % rest.length;
+  const o = [first, ...rest.slice(r), ...rest.slice(0, r)];
+  return Array.from({length: o.length/2}, (_, i) => [o[i], o[o.length-1-i]]);
 }
-const score = (id, week) => workouts
-  .filter(w => w.uid === id && weekOf(w.date) === week)
-  .reduce((t, w) => t + points(w), 0);
+const inWeek = (id,k) => workouts.filter(w => w.uid === id && weekOf(w.date) === k);
+const score = (id,k) => inWeek(id,k).reduce((t,w) => t + points(w), 0);
 const name = id => esc(players.find(p => p.id === id)?.name ?? 'Bye');
 
 function render() {
-  const now = weekOf(ymd(new Date())), week = Math.max(now, 0);
-  $('week').textContent = now < 0 ? `Preseason: week 1 starts ${start.toLocaleDateString()}` : `Week ${week+1} matchups`;
-  $('games').innerHTML = pairs(week).map(([a,b]) =>
-    `<div class="game"><span>${name(a)}</span><span class="score">${score(a,week)} – ${score(b,week)}</span><span>${name(b)}</span></div>`).join('');
+  $('week').textContent = `Week ${week+1}` + (now() < 0 ? ' (preseason)' : '');
+  const open = [...document.querySelectorAll('details')].map(d => d.open);
+  $('games').innerHTML = pairs(week).map(([a,b],i) => {
+    const sum = (id,c) => inWeek(id,week).reduce((t,w) => t + catPoints(w,c), 0);
+    const rows = CATS.map(c => `<tr><td>${sum(a,c)}</td><td>${c[1]}</td><td>${sum(b,c)}</td></tr>`).join('');
+    return `<details ${open[i]?'open':''}><summary><span>${name(a)}</span><span class="score">${score(a,week)} – ${score(b,week)}</span><span>${name(b)}</span></summary><table>${rows}</table></details>`;
+  }).join('');
+  $('feed').innerHTML = [...workouts].sort((a,b) => b.date.localeCompare(a.date)).slice(0,8)
+    .map(w => `<p>${name(w.uid)} earned ${points(w)} points <small>${esc(w.date)}</small></p>`).join('') || '<p>No workouts yet. Log the first one.</p>';
   const rec = Object.fromEntries(players.map(p => [p.id, {w:0,l:0,t:0,pts:0}]));
   for (const w of workouts) if (rec[w.uid] && weekOf(w.date) >= 0) rec[w.uid].pts += points(w);
-  for (let k = 0; k < now; k++) for (const [a,b] of pairs(k)) {
+  for (let k = 0; k < now(); k++) for (const [a,b] of pairs(k)) {
     if (!a || !b) continue;
     const d = score(a,k) - score(b,k);
-    if (!d) { rec[a].t++; rec[b].t++; }
-    else { rec[d>0?a:b].w++; rec[d>0?b:a].l++; }
+    if (!d) { rec[a].t++; rec[b].t++; } else { rec[d>0?a:b].w++; rec[d>0?b:a].l++; }
   }
   $('table').innerHTML = '<tr><th>Player</th><th>W-L-T</th><th>Points</th></tr>' +
     Object.entries(rec).sort(([,x],[,y]) => y.w - x.w || y.pts - x.pts)
     .map(([id,r]) => `<tr><td>${name(id)}</td><td>${r.w}-${r.l}-${r.t}</td><td>${r.pts}</td></tr>`).join('');
 }
-const ready = text => { $('status').textContent = text; $('app').hidden = false; $('signin').hidden = true; render(); };
-const clamp = (id, max) => Math.min(max, Math.max(0, Math.round(+$(id).value || 0)));
-$('save').onclick = async () => {
-  const date = ymd(new Date());
-  try {
-    await save({uid: me, date, minutes: clamp('min',180), sets: clamp('sets',60)});
-    $('status').textContent = 'Workout saved.';
-  } catch { $('status').textContent = 'Not saved. Check your connection and try again.'; }
-};
 
-if (!config) {
-  me = 'p1';
-  players = ['You','Player 2','Player 3','Player 4','Player 5','Player 6'].map((n,i) => ({id:'p'+(i+1), name:n}));
-  save = async w => { workouts = workouts.filter(x => x.uid !== w.uid || x.date !== w.date).concat(w); render(); };
-  ready('Demo mode: nothing is saved.');
-} else {
-  const v = 'https://www.gstatic.com/firebasejs/10.12.2/firebase-';
-  const [A, U, F] = await Promise.all(['app','auth','firestore'].map(x => import(v + x + '.js')));
-  const app = A.initializeApp(config), auth = U.getAuth(app), db = F.getFirestore(app);
-  const fail = () => $('status').textContent = 'Could not load the league. Is your email on the list?';
-  $('signin').onclick = () => U.signInWithPopup(auth, new U.GoogleAuthProvider()).catch(fail);
-  save = w => F.setDoc(F.doc(db, 'workouts', `${w.uid}_${w.date}`), w);
-  U.onAuthStateChanged(auth, async user => {
-    if (!user) { $('status').textContent = 'Sign in to join the league.'; $('signin').hidden = false; return; }
-    me = user.uid;
-    try {
-      await F.setDoc(F.doc(db, 'players', me), {name: user.displayName || 'Player'});
-      F.onSnapshot(F.collection(db,'players'), s => { players = s.docs.map(d => ({id:d.id, ...d.data()})); render(); }, fail);
-      F.onSnapshot(F.collection(db,'workouts'), s => { workouts = s.docs.map(d => d.data()); render(); }, fail);
-      ready(`Signed in as ${user.displayName}`);
-    } catch { fail(); }
-  });
+const dayKey = () => { const d = new Date(); d.setDate(d.getDate() - +$('day').value); return ymd(d); };
+const formCounts = () => Object.fromEntries(CATS.map(c => [c[0], Math.min(c[4], Math.max(0, +$(c[0]).value || 0))]));
+const preview = () => $('preview').textContent = `This day is worth ${points({counts: formCounts()})} points.`;
+let dirty = false;
+function fill() {
+  const w = workouts.find(x => x.uid === me && x.date === dayKey()) || {};
+  for (const c of CATS) $(c[0]).value = amount(w,c);
+  dirty = false; preview();
 }
+$('fields').innerHTML = CATS.map(c => `<label>${c[1]}<input id="${c[0]}" type="number" min="0" max="${c[4]}" step="any"></label>`).join('');
+$('fields').oninput = () => { dirty = true; preview(); };
+$('day').onchange = fill;
+$('scoring').innerHTML = '<tr><th>Category</th><th>Points</th><th>Daily max</th></tr>' +
+  CATS.map(c => `<tr><td>${c[1]}</td><td>${c[3]} per ${c[2]}</td><td>${c[4]}</td></tr>`).join('');
+document.querySelector('nav').onclick = e => {
+  if (!e.target.dataset.tab) return;
+  for (const b of document.querySelectorAll('nav button')) {
+    b.classList.toggle('on', b === e.target); $(b.dataset.tab).hidden = b !== e.target;
+  }
+  $('status').textContent = '';
+};
+$('prev').onclick = () => { week = Math.max(0, week-1); render(); };
+$('next').onclick = () => { week++; render(); };
+const attempt = async (fn, ok) => {
+  try { await fn(); $('status').textContent = ok; }
+  catch { $('status').textContent = 'Not saved. Check your connection and Firestore rules.'; }
+};
+$('save').onclick = () => attempt(async () => { await save({uid: me, date: dayKey(), counts: formCounts()}); dirty = false; }, 'Workout saved.');
+$('rename').onclick = () => { const n = $('nick').value.trim(); if (n) attempt(() => rename(n), 'Name saved.'); };
+const refresh = () => { render(); if (!dirty) fill(); };
+const ready = () => { $('app').hidden = false; $('signin').hidden = true; $('status').textContent = ''; refresh(); };
+
+const v = 'https://www.gstatic.com/firebasejs/10.12.2/firebase-';
+const [A, U, F] = await Promise.all(['app','auth','firestore'].map(x => import(v + x + '.js')));
+const app = A.initializeApp(config), auth = U.getAuth(app), db = F.getFirestore(app);
+const fail = () => $('status').textContent = 'Could not load the league. Is your email on the list?';
+$('signin').onclick = () => U.signInWithPopup(auth, new U.GoogleAuthProvider()).catch(fail);
+save = w => F.setDoc(F.doc(db,'workouts',`${w.uid}_${w.date}`), w);
+U.onAuthStateChanged(auth, async user => {
+  if (!user) { $('status').textContent = 'Sign in to join the league.'; $('signin').hidden = false; return; }
+  me = user.uid;
+  const mine = F.doc(db,'players',me);
+  rename = n => F.setDoc(mine, {name: n});
+  try {
+    if (!(await F.getDoc(mine)).exists()) await rename(user.displayName || 'Player');
+    F.onSnapshot(F.collection(db,'players'), s => { players = s.docs.map(d => ({id:d.id, ...d.data()})); refresh(); }, fail);
+    F.onSnapshot(F.collection(db,'workouts'), s => { workouts = s.docs.map(d => d.data()); refresh(); }, fail);
+    ready();
+  } catch { fail(); }
+});
 </script>
 </body>
 </html>

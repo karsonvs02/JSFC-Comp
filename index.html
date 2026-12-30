@@ -56,6 +56,8 @@ table{width:100%;border-collapse:collapse}td,th{padding:.55rem .4rem;border-bott
 .badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:12px}
 .badge{border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center;opacity:.45}
 .badge.got{opacity:1;background:var(--tint);border-color:var(--blue)}
+.medal{width:60px;height:66px;display:block;margin:0 auto 6px}
+.badge:not(.got) .medal{filter:grayscale(1)}
 </style>
 </head>
 <body>
@@ -134,8 +136,6 @@ const avatar = p => { const src = p.photo || p.google;
 const DEADLINE = 15; // Sunday, 24-hour clock: 15 = 3 pm
 const votingOpen = () => new Date().getDay() === 0 && (new Date().getHours() >= DEADLINE ||
   (players.length > 0 && players.every(p => entries.some(e => e.week === now() && e.uid === p.id))));
-const checked = id => !id || week !== now() ? '' :
-  `<br><small>${days.some(d => d.uid === id && d.date === ymd(new Date())) ? '✅ Checked in today' : '⏳ Not checked in yet'}</small>`;
 const name = id => { const p = players.find(p => p.id === id);
   return p ? `${avatar(p)}<br>${esc(p.name)}<br><small>${esc(p.real ?? '')}</small>` : 'League average'; };
 const inWeek = (id,k) => days.filter(w => w.uid === id && weekOf(w.date) === k);
@@ -176,7 +176,7 @@ function render() {
   const left = $('games').scrollLeft;
   const games = pairs(week).sort((x,y) => y.includes(me) - x.includes(me));
   $('games').innerHTML = games.map(([a,b],i) => `<div class="slide"><div class="count">Matchup ${i+1} of ${games.length}</div>
-    <div class="head"><div>${name(a)}${checked(a)}<div class="score">${score(a,week,b)}</div></div><strong>vs</strong><div>${name(b)}${checked(b)}<div class="score">${score(b,week,a)}</div></div></div>
+    <div class="head"><div>${name(a)}<div class="score">${score(a,week,b)}</div></div><strong>vs</strong><div>${name(b)}<div class="score">${score(b,week,a)}</div></div></div>
     <table class="box">${all.map(c => `<tr><td>${cell(a,b,c)}</td><td>${c[0]}</td><td>${cell(b,a,c)}</td></tr>`).join('')}
     <tr><td>${score(a,week,b)}</td><td>Total</td><td>${score(b,week,a)}</td></tr></table></div>`).join('');
   $('games').scrollLeft = left;
@@ -250,20 +250,36 @@ function renderExtras() {
   }
   const weeks = Array.from({length: Math.max(0, done)}, (_,k) => k);
   const list = [
-    ['👟 First step', 'Log one day', mine.length >= 1],
-    ['🔥 On fire', '7-day check-in streak', best >= 7],
-    ['⭐ Perfect day', 'All five activities, no penalties', mine.some(d => points(d) === 5)],
-    ['🏋️ Gym rat', '10 gym days', count('gym') >= 10],
-    ['🏃 Road runner', '10 cardio days', count('cardio') >= 10],
-    ['📚 Bookworm', '10 reading days', count('reading') >= 10],
-    ['🧼 Clean week', '7 days logged, no penalties', weeks.some(k => { const w = inWeek(me,k);
+    ['First step', 'Log one day', mine.length >= 1],
+    ['On fire', '7-day check-in streak', best >= 7],
+    ['Perfect day', 'All five activities, no penalties', mine.some(d => points(d) === 5)],
+    ['Gym rat', '10 gym days', count('gym') >= 10],
+    ['Road runner', '10 cardio days', count('cardio') >= 10],
+    ['Bookworm', '10 reading days', count('reading') >= 10],
+    ['Clean week', '7 days logged, no penalties', weeks.some(k => { const w = inWeek(me,k);
       return w.length === 7 && w.every(d => !d.counts?.screen && !d.counts?.drinks); })],
-    ['🗳️ Crowd favorite', 'Win a weekly poll', weeks.some(k => bonus(me,k) === BONUS[0])],
-    ['🏆 First win', 'Win a matchup', Object.values(headToHead(me)).some(h => h.w) ||
+    ['Crowd favorite', 'Win a weekly poll', weeks.some(k => bonus(me,k) === BONUS[0])],
+    ['First win', 'Win a matchup', Object.values(headToHead(me)).some(h => h.w) ||
       weeks.some(k => pairs(k).some(([a,b]) => a === me && !b && total(me,k) > score(b,k,a)))]
   ];
-  $('badges').innerHTML = list.map(([t,d,got]) => `<div class="badge ${got?'got':''}"><b>${t}</b><br><small>${d}</small></div>`).join('');
+  $('badges').innerHTML = list.map(([t,d,got],i) => `<div class="badge ${got?'got':''}">${medal(i)}<b>${t}</b><br><small>${d}</small></div>`).join('');
 }
+
+// Hexagon medal with a line icon for each badge (24x24 paths).
+const ICONS = [
+  'M5 21V4M5 4h13l-3 4 3 4H5', // first step: flag
+  'M12 2c1 5 7 7 7 13a7 7 0 0 1-14 0c0-3 1-5 3-7 0 2 1 4 3 4 2-2 1-7 1-10zM12 22c-4 0-3-4 0-7 3 3 4 7 0 7z', // streak: flame
+  'M6 3h12l4 6-10 12L2 9zM2 9h20M9 9l3 12 3-12', // perfect day: gem
+  'M3 9v6M6 6v12M18 6v12M21 9v6M6 12h12', // gym: barbell
+  'M3 12h4l2-6 4 12 2-6h6', // cardio: heartbeat
+  'M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1v14', // reading: book
+  'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM8 12l3 3 5-6', // clean week: shield
+  'M3 7l4 4 5-7 5 7 4-4-2 12H5z', // poll: crown
+  'M7 3h10v5a5 5 0 0 1-10 0zM7 5H3c0 4 2 5 4 5M17 5h4c0 4-2 5-4 5M12 13v5M8 21h8' // win: trophy
+];
+const medal = i => `<svg class="medal" viewBox="0 0 40 44" aria-hidden="true">
+  <path d="M20 1 39 12v20L20 43 1 32V12z" fill="#13315c" stroke="#4b9cd3" stroke-width="2"/>
+  <path d="${ICONS[i]}" transform="translate(8 10)" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
 const dayKey = () => { const d = new Date(); d.setDate(d.getDate() - +$('day').value); return ymd(d); };
 const formCounts = () => Object.fromEntries(ITEMS.map(([id]) => [id, $(id).checked ? 1 : 0]));

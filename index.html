@@ -58,11 +58,15 @@ table{width:100%;border-collapse:collapse}td,th{padding:.55rem .4rem;border-bott
 .badge.got{opacity:1;background:var(--tint);border-color:var(--blue)}
 .medal{width:60px;height:66px;display:block;margin:0 auto 6px}
 .badge:not(.got) .medal{filter:grayscale(1)}
+.check input.switch{appearance:none;margin:0 0 0 auto;width:48px;height:28px;padding:0;border:0;border-radius:14px;background:#9aa7b6;position:relative;cursor:pointer;transition:background .2s}
+.check input.switch::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}
+.check input.switch:checked{background:var(--blue)}
+.check input.switch:checked::after{transform:translateX(20px)}
 </style>
 </head>
 <body>
 <svg class="waves" aria-hidden="true" viewBox="0 0 1440 320" preserveAspectRatio="none"><path fill="#1d5fbf" fill-opacity=".07" d="M0 120C240 40 480 40 720 120S1200 200 1440 100V320H0Z"/><path fill="#1d5fbf" fill-opacity=".08" d="M0 200C300 130 520 260 820 210S1220 120 1440 190V320H0Z"/><path fill="#13315c" fill-opacity=".07" d="M0 270C260 220 500 310 780 280S1200 230 1440 270V320H0Z"/></svg>
-<header><span class="brand">John Suzuki Fan Club</span><nav hidden><button data-tab="matchups" class="on">Home</button><button data-tab="log">Check-in</button><button data-tab="poll">Poll</button><button data-tab="standings">Leaderboard</button><button data-tab="account">Profile</button></nav></header>
+<header><span class="brand">John Suzuki Fan Club</span><nav hidden><button data-tab="matchups" class="on">Home</button><button data-tab="log">Check-in</button><button data-tab="poll">Poll</button><button data-tab="standings">Leaderboard</button><button data-tab="account">Settings</button></nav></header>
 <div class="wrap">
 <p id="status">Loading…</p>
 <button id="signin" class="primary" hidden>Sign in with Google</button>
@@ -88,7 +92,7 @@ table{width:100%;border-collapse:collapse}td,th{padding:.55rem .4rem;border-bott
 <section id="standings" hidden><div class="card"><p id="champ"></p><table id="table"></table></div>
 </section>
 <section id="account" hidden>
-  <div class="card" style="text-align:center"><div id="profile"></div>
+  <div class="card" style="text-align:center"><h2>Profile</h2><div id="profile"></div>
     <label id="drop">Drag a photo here, or tap to choose one<input id="photo" type="file" accept="image/*" hidden></label>
     <div id="editor" hidden><canvas id="crop" width="240" height="240"></canvas>
       <p><small>Drag the photo to position it</small><br><input id="zoom" type="range" min="1" max="4" step="0.01" aria-label="Zoom"></p>
@@ -98,7 +102,7 @@ table{width:100%;border-collapse:collapse}td,th{padding:.55rem .4rem;border-bott
   <div class="card"><h2>Badges</h2><div id="badges" class="badges"></div></div>
   <div class="card"><h2>Feedback</h2><p><small>Ideas, bugs or complaints. Your name is attached.</small></p>
     <textarea id="fb" rows="3" maxlength="1000"></textarea><button id="sendfb" class="primary">Send feedback</button></div>
-  <label class="card check">Dark mode<input id="dark" type="checkbox" style="margin-left:auto"></label>
+  <label class="card check">Dark mode<input id="dark" type="checkbox" role="switch" class="switch"></label>
   <button id="signout">Sign out</button>
 </section>
 </main>

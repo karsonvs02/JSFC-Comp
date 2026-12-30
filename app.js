@@ -32,7 +32,7 @@ function render() {
   const left = $('games').scrollLeft;
   const games = pairs(week).sort((x,y) => y.includes(me) - x.includes(me));
   $('games').innerHTML = games.map(([a,b],i) => `<div class="slide"><div class="head"><div>${name(a)}<div class="score">${score(a,week,b)}</div></div><strong>vs</strong><div>${name(b)}<div class="score">${score(b,week,a)}</div></div></div>
-    <div class="lead">${status(a,b)}</div>
+    <div class="lead">${status()}</div>
     <div class="bar" role="img" aria-label="Share of points"><i style="width:${share(score(a,week,b), score(b,week,a))}%"></i></div>
     <table class="box">${all.map(c => `<tr><td class="${cell(a,b,c) > cell(b,a,c) ? 'up' : ''}">${cell(a,b,c)}</td><td><span>${c[0].split(' (')[0].replace('Over 3 hours of screen time','Screen time').replace('More than 3 alcoholic drinks','Drinks')}</span></td><td class="${cell(b,a,c) > cell(a,b,c) ? 'up' : ''}">${cell(b,a,c)}</td></tr>`).join('')}
     <tr><td>${score(a,week,b)}</td><td><span>Total</span></td><td>${score(b,week,a)}</td></tr></table></div>`).join('');
@@ -128,12 +128,10 @@ const medal = i => `<svg class="medal" viewBox="0 0 40 44" aria-hidden="true">
   <path d="${ICONS[i]}" transform="translate(8 10)" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
 const short = id => esc(players.find(p => p.id === id)?.name.split(' ')[0] ?? 'Average');
-function status(a,b) {
-  const x = score(a,week,b), y = score(b,week,a), live = week === now();
-  const gap = Math.round(10*Math.abs(x-y))/10, who = x > y ? a : b;
-  const lead = !gap ? 'Tied' : `${short(who)} ${live ? 'leads' : 'won'} by ${gap}`;
+function status() {
+  if (week !== now()) return 'Final';
   const left = 7 - (new Date().getDay()+6) % 7;
-  return live ? `${lead} · ${left > 1 ? left + ' days left' : 'final day'}` : lead;
+  return left > 1 ? `${left} days left` : 'Final day';
 }
 function renderWeek() {
   const monday = new Date(); monday.setDate(monday.getDate() - (monday.getDay()+6) % 7);

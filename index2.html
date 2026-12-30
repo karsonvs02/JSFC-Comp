@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tally</title>
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNjAgMTYwIj48cmVjdCB3aWR0aD0iMTYwIiBoZWlnaHQ9IjE2MCIgcng9IjM0IiBmaWxsPSIjMTMyOTRiIi8+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTIgMTYpIiBzdHJva2UtbGluZWNhcD0icm91bmQiIGZpbGw9Im5vbmUiIHN0cm9rZS13aWR0aD0iMTMiPjxwYXRoIGQ9Ik0zNCAyNlYxMDIiIHN0cm9rZT0iI2ZmZiIvPjxwYXRoIGQ9Ik02NiAyNlYxMDIiIHN0cm9rZT0iIzhiOThhYiIvPjxwYXRoIGQ9Ik05OCAyNlYxMDIiIHN0cm9rZT0iI2ZmZiIvPjxwYXRoIGQ9Ik0xMzAgMjZWMTAyIiBzdHJva2U9IiM4Yjk4YWIiLz48cGF0aCBkPSJNMTQgOTAuNCAxNTAgMzcuNiIgc3Ryb2tlPSIjMTMyOTRiIiBzdHJva2Utd2lkdGg9IjIxIi8+PHBhdGggZD0iTTE0IDkwLjQgMTUwIDM3LjYiIHN0cm9rZT0iIzRiOWNkMyIvPjxwYXRoIGQ9Ik02NiA1Ny4ydjI2IiBzdHJva2U9IiMxMzI5NGIiIHN0cm9rZS13aWR0aD0iMjIiIHN0cm9rZS1saW5lY2FwPSJidXR0Ii8+PHBhdGggZD0iTTY2IDUyLjJ2MzYiIHN0cm9rZT0iIzhiOThhYiIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiLz48cGF0aCBkPSJNMTMwIDMyLjN2MjYiIHN0cm9rZT0iIzEzMjk0YiIgc3Ryb2tlLXdpZHRoPSIyMiIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiLz48cGF0aCBkPSJNMTMwIDI3LjN2MzYiIHN0cm9rZT0iIzhiOThhYiIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiLz48L2c+PC9zdmc+">
+<link rel="apple-touch-icon" href="data:image/png;base64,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">
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header><span class="brand"><svg class="logo" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160"><rect width="160" height="160" rx="34" fill="#13294b" stroke="#4b9cd3" stroke-width="6"/><g transform="translate(-2 16)" stroke-linecap="round" fill="none" stroke-width="13"><path d="M34 26V102" stroke="#fff"/><path d="M66 26V102" stroke="#8b98ab"/><path d="M98 26V102" stroke="#fff"/><path d="M130 26V102" stroke="#8b98ab"/><path d="M14 90.4 150 37.6" stroke="#13294b" stroke-width="21"/><path d="M14 90.4 150 37.6" stroke="#4b9cd3"/><path d="M66 57.2v26" stroke="#13294b" stroke-width="22" stroke-linecap="butt"/><path d="M66 52.2v36" stroke="#8b98ab" stroke-linecap="butt"/><path d="M130 32.3v26" stroke="#13294b" stroke-width="22" stroke-linecap="butt"/><path d="M130 27.3v36" stroke="#8b98ab" stroke-linecap="butt"/></g></svg>Tally</span><nav hidden><button data-tab="home" class="on">Home</button><button data-tab="log">Check-in</button><button data-tab="league">League</button><button data-tab="account">You</button></nav></header>
+<div class="wrap">
+<p id="status">Loading…</p>
+<div id="welcome"><small>League</small><b>John Suzuki Fan Club</b></div>
+<button id="signin" class="primary" hidden>Sign in with Google</button>
+<h1 id="sub">Beta season</h1>
+<main id="app" class="home" hidden>
+<section id="home">
+<section id="matchups" class="card">
+  <div class="league"><small>League</small> John Suzuki Fan Club</div>
+  <div class="row"><button id="prev">‹</button><h2 id="week"></h2><button id="next">›</button></div>
+  <div id="dots"></div>
+  <div id="games" class="slides"></div>
+</section>
+<aside>
+<h2 class="section">My week</h2><div id="myweek"></div>
+<h2 class="section">League activity</h2>
+<div id="feed"></div>
+</aside>
+</section>
+<section id="log" hidden><div class="card">
+  <div class="row"><h2>Daily check-in</h2><select id="day"><option value="0">Today</option><option value="1">Yesterday</option></select></div>
+  <div id="fields"></div>
+  <p id="preview"></p>
+  <button id="save" class="primary">Save check-in</button>
+</div></section>
+<section id="league" hidden>
+<div class="seg"><button data-view="standings" class="on">Standings</button><button data-view="poll">Poll</button></div>
+<section id="poll" hidden>
+  <div class="card"><h2>Proudest achievement</h2><p id="pollnote"></p>
+    <div id="pollform"><textarea id="ach" rows="3" maxlength="200" placeholder="This week I…"></textarea><button id="submit" class="primary">Submit</button></div></div>
+  <div id="ballot"></div>
+</section>
+<section id="standings"><div class="card"><h2>John Suzuki Fan Club standings</h2><p id="champ"></p><table id="table"></table></div>
+</section>
+</section>
+<section id="account" hidden>
+  <div class="card" style="text-align:center"><h2>Profile</h2><div id="profile"></div>
+    <label id="drop">Drag a photo here, or tap to choose one<input id="photo" type="file" accept="image/*" hidden></label>
+    <div id="editor" hidden><canvas id="crop" width="240" height="240"></canvas>
+      <p><small>Drag the photo to position it</small><br><input id="zoom" type="range" min="1" max="4" step="0.01" aria-label="Zoom"></p>
+      <p><button id="savephoto" class="primary">Save photo</button> <button id="cancelphoto">Cancel</button></p></div>
+    <div class="row"><input id="nick" maxlength="24" placeholder="Username"><button id="rename">Save username</button></div></div>
+  <div class="card"><h2>My season</h2><table id="stats"></table></div>
+  <div class="card"><h2>Badges</h2><div id="badges" class="badges"></div></div>
+  <div class="card"><h2>Feedback</h2><p><small>Ideas, bugs or complaints. Your name is attached.</small></p>
+    <textarea id="fb" rows="3" maxlength="1000"></textarea><button id="sendfb" class="primary">Send feedback</button></div>
+  <label class="card check">Dark mode<input id="dark" type="checkbox" role="switch" class="switch"></label>
+  <button id="signout">Sign out</button>
+</section>
+</main>
+<button id="chatopen" aria-expanded="false" aria-controls="chat" hidden>League chat ▲</button>
+<div id="chat" role="dialog" aria-label="League chat" inert>
+  <button id="chatclose">League chat ▼</button>
+  <div id="msgs"></div>
+  <div class="row"><input id="msg" maxlength="500" placeholder="Message the league"><button id="send" class="primary">Send</button></div>
+</div>
+</div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

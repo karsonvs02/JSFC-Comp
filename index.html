@@ -188,6 +188,31 @@ h2.section{color:#fff}
 #chat .row{padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
 #msg{flex:1;min-width:0;font-size:16px}
 @media(max-width:700px){#chatopen{bottom:calc(68px + env(safe-area-inset-bottom))}}
+header::after{pointer-events:none}
+aside{min-width:0}aside #myweek{background:var(--card);margin-bottom:12px}
+/* desktop */
+@media(min-width:901px){
+  header{padding:12px max(24px,calc((100% - 1352px)/2))}
+  header::after{display:none}
+  header nav button{color:#c3d0e6;font-size:1.05rem;text-transform:uppercase;padding:0 18px}
+  header nav button.on{color:#fff;border-bottom-color:#4b9cd3}
+  .wrap{max-width:1400px;padding:20px 24px 90px}
+  #home{display:grid;grid-template-columns:minmax(0,2fr) minmax(360px,1fr);gap:20px;align-items:start}
+  #matchups{margin:0;overflow:hidden}
+  .head{padding:32px 24px 16px}.head .score{font-size:6rem!important}.head .av,.head .ph{width:104px!important;height:104px!important;font-size:2.6rem}
+  .head>div{font-size:1.3rem}
+  .box td{padding:10px!important}.box td:nth-child(2) span{min-width:240px;font-size:.85rem}
+  #dots button{min-width:160px;font-size:.95rem}
+  #log{max-width:960px;margin:auto}
+  #fields{display:grid;grid-template-columns:1fr 1fr;column-gap:20px}
+  #league .seg{display:none}
+  #league:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+  #league>#standings,#league>#poll{display:block!important;min-width:0}
+  #standings{order:-1}body{font-size:17px}
+  #account:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start;max-width:1100px;margin:auto}
+  #account>*{margin:0}
+  #chat{left:auto;right:20px;margin:0;width:400px;max-width:none;height:min(600px,75vh)}
+}
 </style></head>
 <body>
 <header><span class="brand">John Suzuki Fan Club</span><nav hidden><button data-tab="home" class="on">Home</button><button data-tab="log">Check-in</button><button data-tab="league">League</button><button data-tab="account">You</button></nav></header>
@@ -201,10 +226,12 @@ h2.section{color:#fff}
   <div class="row"><button id="prev">‹</button><h2 id="week"></h2><button id="next">›</button></div>
   <div id="dots"></div>
   <div id="games" class="slides"></div>
-  <h2 class="section">My week</h2><div id="myweek"></div>
 </section>
+<aside>
+<h2 class="section">My week</h2><div id="myweek"></div>
 <h2 class="section">League activity</h2>
 <div id="feed"></div>
+</aside>
 </section>
 <section id="log" hidden><div class="card">
   <div class="row"><h2>Daily check-in</h2><select id="day"><option value="0">Today</option><option value="1">Yesterday</option></select></div>

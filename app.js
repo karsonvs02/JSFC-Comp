@@ -22,7 +22,6 @@ const dot = () => { const i = Math.round($('games').scrollLeft / (step() || 1));
 function render() {
   const cur = now();
   $('week').textContent = week < 0 ? 'Preseason (test)' : `Week ${week+1} of ${WEEKS}`;
-  $('sub').textContent = `Beta · ${$('week').textContent}`;
   const all = [...ITEMS.map(([id,label,p]) => [label, w => w.counts?.[id] === 1 ? p : 0]), ['Poll bonus']];
   const cell = (id,other,[,f]) => {
     const one = u => f ? inWeek(u,week).reduce((t,w) => t + f(w), 0) : bonus(u,week);
@@ -32,8 +31,7 @@ function render() {
   };
   const left = $('games').scrollLeft;
   const games = pairs(week).sort((x,y) => y.includes(me) - x.includes(me));
-  $('games').innerHTML = games.map(([a,b],i) => `<div class="slide"><div class="count">Matchup ${i+1} of ${games.length}</div>
-    <div class="head"><div>${name(a)}<div class="score">${score(a,week,b)}</div></div><strong>vs</strong><div>${name(b)}<div class="score">${score(b,week,a)}</div></div></div>
+  $('games').innerHTML = games.map(([a,b],i) => `<div class="slide"><div class="head"><div>${name(a)}<div class="score">${score(a,week,b)}</div></div><strong>vs</strong><div>${name(b)}<div class="score">${score(b,week,a)}</div></div></div>
     <div class="lead">${status(a,b)}</div>
     <div class="bar" role="img" aria-label="Share of points"><i style="width:${share(score(a,week,b), score(b,week,a))}%"></i></div>
     <table class="box">${all.map(c => `<tr><td class="${cell(a,b,c) > cell(b,a,c) ? 'up' : ''}">${cell(a,b,c)}</td><td><span>${c[0].split(' (')[0].replace('Over 3 hours of screen time','Screen time').replace('More than 3 alcoholic drinks','Drinks')}</span></td><td class="${cell(b,a,c) > cell(a,b,c) ? 'up' : ''}">${cell(b,a,c)}</td></tr>`).join('')}

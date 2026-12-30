@@ -4,54 +4,63 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>John Suzuki Fan Club</title>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
 <style>
-:root{--blue:#4b9cd3;--navy:#13294b;--gray:#eef1f4;--line:#d5dce4}
-*{box-sizing:border-box}
-body{margin:0;background:var(--gray);color:var(--navy);font:16px/1.5 Barlow,sans-serif}
-header{background:linear-gradient(135deg,var(--blue),#2f6f9f 60%,var(--navy));color:#fff;padding:1.6rem 1rem;text-align:center}
-h1,h2,.score{font-family:'Barlow Condensed',sans-serif;margin:0;line-height:1.1}
-h1{font-size:clamp(2.2rem,9vw,3.4rem)}
-.wrap{max-width:36rem;margin:auto;padding:1rem}
-input,select,button,textarea{font:inherit;color:var(--navy);background:#fff;border:1px solid var(--line);border-radius:10px;padding:.6rem;transition:.2s}
-button{cursor:pointer;font-weight:600}button:hover{transform:translateY(-1px);box-shadow:0 4px 10px #13294b22}
-textarea{width:100%}
-nav{display:flex;gap:4px;position:sticky;top:0;background:var(--gray);padding:.5rem 0}
-nav button{flex:1;padding:.5rem .2rem}
-nav button.on,.primary{background:var(--navy);color:#fff}
-section{animation:in .3s}@keyframes in{from{opacity:0;transform:translateY(8px)}}
-.card,details{background:#fff;border-radius:14px;padding:1rem;margin:.75rem 0;box-shadow:0 2px 12px #13294b14}
-summary{display:grid;grid-template-columns:1fr auto 1fr;gap:.5rem;align-items:center;cursor:pointer;list-style:none;font-weight:600}
-summary span:last-child{text-align:right}.score{font-size:2rem;color:var(--blue)}
-table{width:100%;border-collapse:collapse}td,th{padding:.45rem;border-bottom:1px solid var(--line);text-align:left}
-.check{display:flex;gap:.8rem;align-items:center;border:2px solid var(--line);border-radius:12px;padding:.7rem;margin:.5rem 0;cursor:pointer;transition:.2s}
-.check:has(:checked){border-color:var(--blue);background:#e8f3fb}
-.check input{width:1.3rem;height:1.3rem;accent-color:var(--blue)}
-.check b{margin-left:auto}
-.row{display:flex;justify-content:space-between;align-items:center;gap:.5rem}
-small{color:#5b6776}
-.slides{display:flex;gap:.75rem;overflow-x:auto;scroll-snap-type:x mandatory;align-items:flex-start;scrollbar-width:none}
-.slide{flex:0 0 100%;scroll-snap-align:start}
-.head{display:grid;grid-template-columns:1fr 1fr;gap:1rem;font-weight:600}
-.head>div:last-child{text-align:right}
+:root{--blue:#1d5fbf;--navy:#13315c;--gray:#eef1f5;--line:#d5dce5;--tint:#e3edfb;--muted:#52606d}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:var(--gray);color:#1f2933;font:16px/1.5 Inter,sans-serif}
+.waves{position:fixed;left:0;bottom:0;width:100%;height:42%;z-index:-1;pointer-events:none}
+h1,h2,.score,.brand{font-family:'Space Grotesk',sans-serif;color:var(--navy);margin:0;line-height:1.2}
+header{background:var(--navy);padding:14px 20px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+.brand{color:#fff;font-size:1.5rem}
+nav{display:flex;flex-wrap:wrap;gap:4px}
+nav button{background:none;border:0;border-bottom:3px solid transparent;color:#fff;min-height:44px;padding:0 10px}
+nav button.on{border-bottom-color:#fff}
+.wrap{max-width:760px;margin:auto;padding:24px 16px}
+#sub{font-size:1.8rem;margin-bottom:16px}
+input,select,button,textarea{font:inherit;color:var(--navy);background:#fff;border:1px solid var(--line);border-radius:8px;padding:.6rem;min-height:44px}
+button{cursor:pointer;font-weight:600}textarea{width:100%}
+.primary{background:var(--blue);color:#fff;border-color:var(--blue);border-radius:10px}
+#save,#submit{width:100%}
+h2{font-size:1.25rem}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:24px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.slides{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;align-items:flex-start;scrollbar-width:none;margin-top:12px}
+.slide{flex:0 0 100%;scroll-snap-align:start;background:var(--gray);border-radius:10px;padding:20px 12px}
+.count{text-align:center;margin-bottom:12px}
+.head{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;text-align:center;font-weight:600}
+.score{font-size:2.5rem;color:var(--blue)}
+small{color:var(--muted)}
+table{width:100%;border-collapse:collapse}td,th{padding:.55rem .4rem;border-bottom:1px solid var(--line);text-align:left}
 .box td{text-align:center}.box td:first-child,.box td:last-child{width:3.5rem;font-weight:600}
 .box tr:last-child td{font-size:1.2rem;border-bottom:0}
-#dots{text-align:center}#dots button{width:.8rem;height:.8rem;padding:0;margin:0 .25rem;border-radius:50%;background:var(--line);border:0}
+#table tr:nth-child(2){background:var(--tint)}
+#dots{text-align:center;margin-top:8px}#dots button{width:.8rem;height:.8rem;min-height:0;padding:0;margin:0 .25rem;border-radius:50%;background:var(--line);border:0}
 #dots button.on{background:var(--navy)}
-nav button{font-size:.85rem}
+.check{display:flex;gap:12px;align-items:center;min-height:48px;border-bottom:1px solid var(--line);cursor:pointer}
+.check input{width:22px;height:22px;min-height:0;accent-color:var(--blue)}.check b{margin-left:auto}
 .av{width:2.4rem;height:2.4rem;border-radius:50%;object-fit:cover;border:2px solid var(--blue);display:inline-block}
-#account .av{width:6rem;height:6rem}
+#account .av{width:80px;height:80px}
+.teaser{display:none}
+@media(min-width:900px){
+  main.home{display:grid;grid-template-columns:2fr 1fr;gap:24px;align-items:start}
+  main.home #log{display:block!important}
+  main.home .teaser{display:block}
+  body:has(main.home) .wrap{max-width:1160px}
+}
 </style>
 </head>
 <body>
-<header><h1>John Suzuki Fan Club</h1><div id="sub">4-week beta season</div></header>
+<svg class="waves" aria-hidden="true" viewBox="0 0 1440 320" preserveAspectRatio="none"><path fill="#1d5fbf" fill-opacity=".07" d="M0 120C240 40 480 40 720 120S1200 200 1440 100V320H0Z"/><path fill="#1d5fbf" fill-opacity=".08" d="M0 200C300 130 520 260 820 210S1220 120 1440 190V320H0Z"/><path fill="#13315c" fill-opacity=".07" d="M0 270C260 220 500 310 780 280S1200 230 1440 270V320H0Z"/></svg>
+<header><span class="brand">John Suzuki Fan Club</span><nav hidden><button data-tab="matchups" class="on">Home</button><button data-tab="log">Check-in</button><button data-tab="poll">Poll</button><button data-tab="standings">Leaderboard</button><button data-tab="account">Profile</button></nav></header>
 <div class="wrap">
 <p id="status">Loading…</p>
 <button id="signin" class="primary" hidden>Sign in with Google</button>
-<main id="app" hidden>
-<nav><button data-tab="matchups" class="on">Matchups</button><button data-tab="log">Check-in</button><button data-tab="poll">Poll</button><button data-tab="standings">Standings</button><button data-tab="account">Account</button></nav>
-<section id="matchups">
+<h1 id="sub">Beta season</h1>
+<main id="app" class="home" hidden>
+<section id="matchups" class="card">
   <div class="row"><button id="prev">‹</button><h2 id="week"></h2><button id="next">›</button></div>
+  <div class="row"><h2>Matchups</h2><div><button id="mprev" aria-label="Previous matchup">‹</button> <button id="mnext" aria-label="Next matchup">›</button></div></div>
   <div id="games" class="slides"></div>
   <div id="dots"></div>
 </section>
@@ -59,8 +68,8 @@ nav button{font-size:.85rem}
   <div class="row"><h2>Daily check-in</h2><select id="day"><option value="0">Today</option><option value="1">Yesterday</option></select></div>
   <div id="fields"></div>
   <p id="preview"></p>
-  <button id="save" class="primary">Save day</button>
-</div></section>
+  <button id="save" class="primary">Save check-in</button>
+</div><div class="card teaser"><h2>Sunday poll</h2><p>Vote on the week’s best achievements: +5, +3, +1</p></div></section>
 <section id="poll" hidden>
   <div class="card"><h2>Proudest achievement</h2><p id="pollnote"></p>
     <div id="pollform"><textarea id="ach" rows="3" maxlength="200" placeholder="This week I…"></textarea><button id="submit" class="primary">Submit</button></div></div>
@@ -136,6 +145,7 @@ const dot = () => { const i = Math.round($('games').scrollLeft / (step() || 1));
 function render() {
   const cur = now();
   $('week').textContent = week < 0 ? 'Preseason (test)' : `Week ${week+1} of ${WEEKS}`;
+  $('sub').textContent = `Beta · ${$('week').textContent}`;
   const all = [...ITEMS.map(([id,label,p]) => [label, w => w.counts?.[id] === 1 ? p : 0]), ['Poll bonus']];
   const cell = (id,other,[,f]) => {
     const one = u => f ? inWeek(u,week).reduce((t,w) => t + f(w), 0) : bonus(u,week);
@@ -145,8 +155,8 @@ function render() {
   };
   const left = $('games').scrollLeft;
   const games = pairs(week).sort((x,y) => y.includes(me) - x.includes(me));
-  $('games').innerHTML = games.map(([a,b]) => `<div class="slide card">
-    <div class="head"><div>${name(a)}<div class="score">${score(a,week,b)}</div></div><div>${name(b)}<div class="score">${score(b,week,a)}</div></div></div>
+  $('games').innerHTML = games.map(([a,b],i) => `<div class="slide"><div class="count">Matchup ${i+1} of ${games.length}</div>
+    <div class="head"><div>${name(a)}<div class="score">${score(a,week,b)}</div></div><strong>vs</strong><div>${name(b)}<div class="score">${score(b,week,a)}</div></div></div>
     <table class="box">${all.map(c => `<tr><td>${cell(a,b,c)}</td><td>${c[0]}</td><td>${cell(b,a,c)}</td></tr>`).join('')}
     <tr><td>${score(a,week,b)}</td><td>Total</td><td>${score(b,week,a)}</td></tr></table></div>`).join('');
   $('games').scrollLeft = left;
@@ -171,13 +181,13 @@ function render() {
     const d = new Date(); if (!logged.has(ymd(d))) d.setDate(d.getDate()-1);
     let streak = 0; while (logged.has(ymd(d))) { streak++; d.setDate(d.getDate()-1); }
     const season = mine.filter(x => weekOf(x.date) >= 0 && weekOf(x.date) < WEEKS);
-    $('stats').innerHTML = [['Record (W-L-T)', `${r.w}-${r.l}-${r.t}`], ['Season points', r.pts], ['Check-in streak', `${streak} days`],
-      ...ITEMS.map(([id,label]) => [label, `${season.filter(x => x.counts?.[id] === 1).length} days`])]
+    $('stats').innerHTML = [['Rank', rec.indexOf(r)+1], ['Matchup record', `${r.w}-${r.l}-${r.t}`], ['Total points', r.pts], ['Achievement points', Array.from({length: WEEKS}, (_,k) => bonus(me,k)).reduce((a,b) => a+b, 0)], ['Check-in streak', `${streak} days`],
+      ...ITEMS.filter(([id]) => id !== 'gym' && id !== 'cardio').map(([id,label]) => [label, `${season.filter(x => x.counts?.[id] === 1).length} days`])]
       .map(([a,b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join('');
   }
   $('champ').textContent = cur >= WEEKS && rec.length ? `Season champion: ${players.find(p => p.id === rec[0].id).name} 🏆` : '';
   $('table').innerHTML = '<tr><th>Team</th><th>W-L-T</th><th>Points</th></tr>' +
-    rec.map(r => `<tr><td>${name(r.id)}</td><td>${r.w}-${r.l}-${r.t}</td><td>${r.pts}</td></tr>`).join('');
+    rec.map((r,i) => `<tr><td>${i+1}. ${name(r.id)}</td><td>${r.w}-${r.l}-${r.t}</td><td>${r.pts}</td></tr>`).join('');
 
   const sunday = new Date().getDay() === 0 && cur < WEEKS;
   $('pollform').hidden = !sunday;
@@ -207,12 +217,15 @@ $('fields').onchange = () => { dirty = true; preview(); };
 $('day').onchange = fill;
 document.querySelector('nav').onclick = e => {
   if (!e.target.dataset.tab) return;
+  $('app').classList.toggle('home', e.target.dataset.tab === 'matchups');
   for (const b of document.querySelectorAll('nav button')) {
     b.classList.toggle('on', b === e.target); $(b.dataset.tab).hidden = b !== e.target;
   }
   $('status').textContent = '';
 };
 $('games').onscroll = dot;
+$('mprev').onclick = () => $('games').scrollBy({left: -step(), behavior: 'smooth'});
+$('mnext').onclick = () => $('games').scrollBy({left: step(), behavior: 'smooth'});
 $('dots').onclick = e => { if (e.target.dataset.i) $('games').scrollTo({left: e.target.dataset.i * step(), behavior: 'smooth'}); };
 $('prev').onclick = () => { $('games').scrollLeft = 0; week = Math.max(Math.min(now(), 0), week-1); render(); };
 $('next').onclick = () => { $('games').scrollLeft = 0; week = Math.min(WEEKS-1, week+1); render(); };
@@ -250,7 +263,7 @@ U.onAuthStateChanged(auth, async user => {
     await put('players', me, {name: old?.name || user.displayName || 'Player', real: user.displayName || '', google: user.photoURL || ''});
     watch('players', d => players = d); watch('workouts', d => days = d);
     watch('entries', d => entries = d); watch('votes', d => votes = d);
-    $('app').hidden = false; $('signin').hidden = true; $('status').textContent = ''; refresh();
+    $('app').hidden = false; document.querySelector('nav').hidden = false; $('signin').hidden = true; $('status').textContent = ''; refresh();
   } catch { fail(); }
 });
 </script>

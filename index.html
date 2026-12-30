@@ -48,6 +48,10 @@ table{width:100%;border-collapse:collapse}td,th{padding:.55rem .4rem;border-bott
   main.home .teaser{display:block}
   body:has(main.home) .wrap{max-width:1160px}
 }
+#drop{display:block;border:2px dashed var(--line);border-radius:12px;padding:20px;margin:12px 0;cursor:pointer}
+#drop.over{border-color:var(--blue);background:var(--tint)}
+#crop{width:240px;height:240px;border-radius:50%;border:3px solid var(--blue);cursor:grab;touch-action:none}
+#zoom{width:240px}
 </style>
 </head>
 <body>
@@ -79,7 +83,10 @@ table{width:100%;border-collapse:collapse}td,th{padding:.55rem .4rem;border-bott
 </section>
 <section id="account" hidden>
   <div class="card" style="text-align:center"><div id="profile"></div>
-    <p><label>Change photo <input id="photo" type="file" accept="image/*"></label></p>
+    <label id="drop">Drag a photo here, or tap to choose one<input id="photo" type="file" accept="image/*" hidden></label>
+    <div id="editor" hidden><canvas id="crop" width="240" height="240"></canvas>
+      <p><small>Drag the photo to position it</small><br><input id="zoom" type="range" min="1" max="4" step="0.01" aria-label="Zoom"></p>
+      <p><button id="savephoto" class="primary">Save photo</button> <button id="cancelphoto">Cancel</button></p></div>
     <div class="row"><input id="nick" maxlength="24" placeholder="Username"><button id="rename">Save username</button></div></div>
   <div class="card"><h2>My season</h2><table id="stats"></table></div>
   <button id="signout">Sign out</button>
@@ -254,11 +261,40 @@ const fail = () => $('status').textContent = 'Could not load the league. Check y
 $('signin').onclick = () => U.signInWithPopup(auth, new U.GoogleAuthProvider()).catch(fail);
 put = (c,id,data) => F.setDoc(F.doc(db,c,id), data, {merge: c === 'players'});
 $('signout').onclick = async () => { await U.signOut(auth); location.reload(); };
-$('photo').onchange = () => attempt(async () => { // shrink to a small square so it fits in the database
-  const img = await createImageBitmap($('photo').files[0]), c = document.createElement('canvas'), m = Math.min(img.width, img.height);
-  c.width = c.height = 128;
-  c.getContext('2d').drawImage(img, (img.width-m)/2, (img.height-m)/2, m, m, 0, 0, 128, 128);
-  await put('players', me, {photo: c.toDataURL('image/jpeg', .8)});
+let img, ox = 0, oy = 0, last;
+function draw() {
+  const scale = 240 / Math.min(img.width, img.height) * +$('zoom').value;
+  const w = img.width * scale, h = img.height * scale;
+  ox = Math.min(0, Math.max(240 - w, ox)); oy = Math.min(0, Math.max(240 - h, oy)); // keep the circle filled
+  const g = $('crop').getContext('2d');
+  g.fillStyle = '#fff'; g.fillRect(0, 0, 240, 240);
+  g.drawImage(img, ox, oy, w, h);
+}
+async function openPhoto(file) {
+  if (!file) return;
+  try { img = await createImageBitmap(file); }
+  catch { $('status').textContent = 'That file could not be opened. Try a JPG or PNG.'; return; }
+  const scale = 240 / Math.min(img.width, img.height);
+  $('zoom').value = 1; ox = (240 - img.width*scale)/2; oy = (240 - img.height*scale)/2;
+  zoomed = 1; $('editor').hidden = false; $('status').textContent = ''; draw();
+}
+const closeEditor = () => { $('editor').hidden = true; $('photo').value = ''; };
+$('photo').onchange = () => openPhoto($('photo').files[0]);
+$('drop').ondragover = e => { e.preventDefault(); $('drop').classList.add('over'); };
+$('drop').ondragleave = () => $('drop').classList.remove('over');
+$('drop').ondrop = e => { e.preventDefault(); $('drop').classList.remove('over'); openPhoto(e.dataTransfer.files[0]); };
+$('crop').onpointerdown = e => { last = [e.clientX, e.clientY]; $('crop').setPointerCapture(e.pointerId); };
+$('crop').onpointermove = e => { if (!last) return; ox += e.clientX - last[0]; oy += e.clientY - last[1]; last = [e.clientX, e.clientY]; draw(); };
+$('crop').onpointerup = $('crop').onpointercancel = () => last = null;
+let zoomed = 1; // zoom around the centre of the circle
+$('zoom').onpointerdown = $('zoom').onfocus = () => zoomed = +$('zoom').value;
+$('zoom').oninput = () => { const k = +$('zoom').value / zoomed; ox = 120 - (120 - ox)*k; oy = 120 - (120 - oy)*k; zoomed = +$('zoom').value; draw(); };
+$('cancelphoto').onclick = closeEditor;
+$('savephoto').onclick = () => attempt(async () => {
+  const c = document.createElement('canvas'); c.width = c.height = 192;
+  c.getContext('2d').drawImage($('crop'), 0, 0, 192, 192);
+  await put('players', me, {photo: c.toDataURL('image/jpeg', .85)});
+  closeEditor();
 }, 'Photo saved.');
 const watch = (c, set) => F.onSnapshot(F.collection(db,c), s => { set(s.docs.map(d => ({id:d.id, ...d.data()}))); refresh(); }, fail);
 U.onAuthStateChanged(auth, async user => {

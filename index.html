@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>John Suzuki Fan Club</title>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--blue:#1d5fbf;--navy:#13315c;--gray:#eef1f5;--line:#d5dce5;--tint:#e3edfb;--muted:#52606d;--card:#fff;--text:#1f2933}
 :root[data-theme=dark]{--blue:#3b82d6;--navy:#dbe7f7;--gray:#0e1621;--line:#2c3b4f;--tint:#1c3150;--muted:#9fb0c3;--card:#172231;--text:#e6edf5;color-scheme:dark}
@@ -43,12 +43,6 @@ table{width:100%;border-collapse:collapse}td,th{padding:.55rem .4rem;border-bott
 .av{width:2.4rem;height:2.4rem;border-radius:50%;object-fit:cover;border:2px solid var(--blue);display:inline-block}
 #account .av{width:80px;height:80px}
 .teaser{display:none}
-@media(min-width:900px){
-  main.home{display:grid;grid-template-columns:2fr 1fr;gap:24px;align-items:start}
-  main.home #log{display:block!important}
-  main.home .teaser{display:block}
-  body:has(main.home) .wrap{max-width:1160px}
-}
 #drop{display:block;border:2px dashed var(--line);border-radius:12px;padding:20px;margin:12px 0;cursor:pointer}
 #drop.over{border-color:var(--blue);background:var(--tint)}
 #crop{width:240px;height:240px;border-radius:50%;border:3px solid var(--blue);cursor:grab;touch-action:none}
@@ -62,79 +56,171 @@ table{width:100%;border-collapse:collapse}td,th{padding:.55rem .4rem;border-bott
 .check input.switch::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}
 .check input.switch:checked{background:var(--blue)}
 .check input.switch:checked::after{transform:translateX(20px)}
-/* app theme */
-:root[data-theme=dark]{--blue:#6cb4e8;--navy:#f0f4fb;--gray:#141826;--line:#2a3148;--tint:#262e47;--muted:#8d97b3;--card:#1d2335;--text:#e8ecf6}
-body,input,button,textarea,select,h1,h2,.score,.brand{font-family:Poppins,sans-serif;font-weight:500}
-h1,h2,.score,.brand,button{font-weight:600}
-body{font-size:15px}
-h2{font-size:1.05rem}#sub{font-size:1.4rem}.brand{font-size:1.15rem}
-.score{font-weight:700;font-variant-numeric:tabular-nums;font-size:2.2rem}
-header{background:#101423;border-bottom:1px solid #2a3148}
-nav button{border:0;border-radius:20px;min-height:36px;color:#aab3cc;box-shadow:none}
-nav button.on{background:#6cb4e8;color:#0d1220}
-.card{border:0;border-radius:16px;padding:16px;margin-bottom:12px}
-button{border-radius:20px}.primary{background:#6cb4e8;border-color:#6cb4e8;color:#0d1220}
+/* feed theme: Carolina blue, navy, gray */
+:root{--blue:#4b9cd3;--navy:#13294b;--gray:#eef1f4;--line:#d5dce4;--tint:#f3f6f9;--muted:#5b6776;--card:#fff;--text:#13294b}
+:root[data-theme=dark]{--navy:#e8f1ff;--gray:#0f1520;--line:#2a3548;--tint:#202a3b;--muted:#9fadc2;--card:#171f2d;--text:#e6edf7}
+body,input,button,textarea,select,h1,h2,.score,.brand{font-family:Inter,system-ui,sans-serif}
+h1,h2,.score,.brand,button{font-weight:700}
+body{font-size:15px}h2{font-size:1.05rem}#sub{font-size:1.3rem}
+header{background:var(--card);border-bottom:1px solid var(--line)}
+.brand{color:var(--navy);font-size:1.15rem;border-left:5px solid var(--blue);padding-left:8px}
+nav button{background:none;border:0;border-bottom:3px solid transparent;border-radius:0;color:var(--muted);box-shadow:none}
+nav button.on{color:var(--blue);border-bottom-color:var(--blue)}
+.wrap{max-width:640px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:12px}
+button,input,textarea,select{border-radius:6px}
+.primary{background:#13294b;border-color:#13294b;color:#fff}
+.score{font-size:2rem;color:var(--navy);font-variant-numeric:tabular-nums}
 .slide{background:none;padding:4px 0}.count{color:var(--muted);font-size:.8rem}
-.head{align-items:start;background:var(--tint);border-radius:14px;padding:14px 8px;font-size:.9rem}
-.bar{height:6px;background:#8d97b3;border-radius:3px;margin:10px 0;overflow:hidden}
-.bar i{display:block;height:100%;background:#6cb4e8}
+.head{background:var(--tint);border-radius:8px;padding:12px 8px;align-items:start;font-size:.9rem}
+.bar{height:6px;background:var(--line);border-radius:3px;margin:10px 0;overflow:hidden}.bar i{display:block;height:100%;background:var(--blue)}
 td,th{border-bottom:1px solid var(--line)}th{color:var(--muted);font-size:.8rem;font-weight:500}
-.box td:nth-child(2){font-size:.72rem;color:var(--c,#6cb4e8)}
-.box tr:nth-child(1){--c:#ff6b8a}.box tr:nth-child(2){--c:#ffa94d}.box tr:nth-child(3){--c:#b197fc}
-.box tr:nth-child(4){--c:#63d6a5}.box tr:nth-child(5){--c:#e8c547}
+.box td:nth-child(2){font-size:.8rem;color:var(--muted)}
 #table tr:nth-child(2){background:var(--tint)}
-.check{background:var(--tint);border:0;border-radius:12px;padding:6px 12px;margin:8px 0;min-height:52px}
-.check:has(:checked){box-shadow:inset 3px 0 0 #6cb4e8}
-#ballot .card p{margin:6px 0 10px}
-.badge{border:0;border-radius:14px;background:var(--tint)}
-input,textarea,select{border-radius:12px}
+.check{padding:6px 12px;margin:0;min-height:52px;border-bottom:1px solid var(--line)}
+.check:has(:checked){box-shadow:inset 4px 0 0 var(--blue)}
+.badge{border:1px solid var(--line);border-radius:8px}.badge progress{width:100%;accent-color:var(--blue)}
+.who{display:flex;gap:10px;align-items:center}
+.stats{display:flex;gap:28px;margin:12px 0}.stats small{display:block;font-size:.72rem}.stats b{font-size:1.35rem}
+.chip{display:inline-block;background:var(--tint);border-radius:4px;padding:2px 8px;margin:0 4px 4px 0;font-size:.8rem}
+.seg{display:flex;gap:8px;margin-bottom:12px}.seg button{flex:1}.seg button.on{background:#13294b;color:#fff}
 @media(max-width:700px){
-  header nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:#101423;border-top:1px solid #2a3148;flex-wrap:nowrap;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
-  nav button{flex:1;padding:0 2px;font-size:.75rem;min-height:44px}
+  header nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--card);border-top:1px solid var(--line);flex-wrap:nowrap;padding:0 4px env(safe-area-inset-bottom)}
+  nav button{flex:1;padding:0 2px;font-size:.75rem;min-height:54px}
   body{padding-bottom:80px}
 }
 #dots{display:flex;gap:8px;overflow-x:auto;margin-top:10px;text-align:left}
 #dots button{flex:0 0 auto;width:auto;height:auto;min-height:0;margin:0;border-radius:12px!important;background:var(--tint);border:2px solid transparent;padding:6px 10px;font-size:.75rem;text-align:left;color:var(--text)}
-#dots button.on{background:var(--tint);border-color:#6cb4e8}
+#dots button.on{background:var(--tint);border-color:var(--blue)}
 .lead{text-align:center;color:var(--muted);font-size:.8rem;margin-top:8px}
-summary{cursor:pointer;text-align:center;color:#6cb4e8;font-size:.85rem;padding:6px}
+summary{cursor:pointer;text-align:center;color:var(--blue);font-size:.85rem;padding:6px}
 #myweek{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px;text-align:center;font-size:.7rem;color:var(--muted)}
 #myweek button{width:100%;aspect-ratio:1;min-height:0;padding:0;border-radius:50%;background:var(--tint);border:2px solid transparent}
-#myweek button.today{border-color:#6cb4e8}#myweek button.done{background:#6cb4e8;color:#0d1220}
+#myweek button.today{border-color:var(--blue)}#myweek button.done{background:var(--blue);color:#fff}
 #msgs{height:55vh;overflow-y:auto;margin-bottom:10px}
 .msg{width:fit-content;max-width:85%;background:var(--tint);border-radius:14px;padding:8px 12px;margin:6px 0;overflow-wrap:anywhere}
-.msg.me{margin-left:auto;background:#6cb4e8;color:#0d1220}.msg small{display:block;font-size:.7rem;color:inherit;opacity:.75}
+.msg.me{margin-left:auto;background:var(--blue);color:#fff}.msg small{display:block;font-size:.7rem;color:inherit;opacity:.75}
 @media(max-width:700px){nav button{font-size:.66rem}}
+.head{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;text-align:center}
+#nick{flex:1;min-width:0}
+#table td:first-child br:first-of-type{display:none}
+/* scoreboard theme (Home) */
+body,button,input,select,textarea,h1,h2,.score,.brand{font-family:'Roboto Condensed','Arial Narrow',sans-serif}
+header{background:#13294b;border-bottom:4px solid #4b9cd3}
+.brand{color:#fff;border:0;padding:0;text-transform:uppercase;font-weight:800;letter-spacing:.5px}
+#sub{display:none}#status:empty{display:none}.head .score{font-size:3.4rem!important}.box td{padding:6px 4px!important}
+.wrap{padding:0 0 16px}
+#matchups{padding:0;border:0;border-radius:0;background:var(--card)}
+#matchups>.row{background:#0b1a33;color:#fff;padding:6px 10px}
+#matchups>.row h2{color:#fff;font-size:.9rem;text-transform:uppercase}
+#matchups>.row button{background:none;border:0;color:#fff;min-height:36px}
+#dots{background:#0b1a33;margin:0;padding:0 10px 10px}
+#dots button{background:#182c4f;color:#cdd8ea;border-radius:4px;min-width:112px}
+#dots button.on{background:#fff;color:#13294b;border-color:#fff}
+#games{margin:0;gap:12px}.slide{padding:0}.count{display:none}
+.head{background:linear-gradient(160deg,#13294b,#0b1a33);color:#fff;border-radius:0;padding:18px 12px 8px;align-items:start}
+.head .score{color:#fff;font-size:4rem;font-weight:800;line-height:1;margin-top:6px}
+.head>div:first-child .score{color:#6cb8ee}.head small{color:#93a5c4}
+.head strong{align-self:center;color:#93a5c4;font-size:.8rem}
+.head .av{width:56px;height:56px}
+.ph{width:56px;height:56px;border-radius:50%;display:inline-grid;place-items:center;background:#4b9cd3;color:#fff;font-size:1.4rem;font-weight:800}
+.head>div:last-child .ph{background:#8b98ab}
+.lead{background:#0b1a33;margin:0;padding:6px;color:#cdd8ea;text-transform:uppercase;font-size:.75rem;letter-spacing:.5px}
+.bar{margin:0;border-radius:0;height:5px;background:#8b98ab}
+.box{font-variant-numeric:tabular-nums}
+.box td{padding:9px 4px}
+.box td:first-child,.box td:last-child{width:64px;font-size:1.25rem;font-weight:800}
+.box td:nth-child(2) span{display:inline-block;min-width:150px;background:var(--tint);border-radius:3px;padding:2px 8px;text-transform:uppercase;font-size:.72rem;font-weight:700;color:var(--muted)}
+.box td.up{color:#1f77b8}
+.box tr:last-child td{background:var(--tint)}
+.section{margin:0;padding:8px 12px;background:var(--tint);border-block:1px solid var(--line);text-transform:uppercase;font-size:.8rem}
+#myweek{margin:0;padding:10px;gap:4px}
+#myweek button{aspect-ratio:auto;height:52px;border-radius:4px;font-size:1.3rem;font-weight:800}
+#feed .card{border-width:0 0 1px;border-radius:0;margin:0}
+#feed .stats{margin:8px 0}
 </style>
-</head>
+<style>
+/* accents */
+header{position:relative;overflow:hidden;border-bottom:0}
+header::after{content:"";position:absolute;right:-10px;top:0;bottom:0;width:130px;background:repeating-linear-gradient(115deg,transparent 0 14px,#4b9cd3 14px 26px);opacity:.55}
+header{box-shadow:inset 0 -4px #4b9cd3}
+.head{position:relative;overflow:hidden;isolation:isolate;background:#0b1a33;padding-top:22px}
+.head::before,.head::after{content:"";position:absolute;top:0;bottom:0;width:58%;z-index:-1}
+.head::before{left:0;background:linear-gradient(150deg,#2b79b5,#13294b 75%);clip-path:polygon(0 0,100% 0,72% 100%,0 100%)}
+.head::after{right:0;background:linear-gradient(210deg,#56657c,#13294b 75%);clip-path:polygon(28% 0,100% 0,100% 100%,0 100%)}
+.head .av,.head .ph{width:68px;height:68px;border:3px solid #fff;box-shadow:0 0 0 4px #4b9cd3,0 6px 16px #0007}
+.head>div:last-child .av,.head>div:last-child .ph{box-shadow:0 0 0 4px #8b98ab,0 6px 16px #0007}
+.head .ph{font-size:1.8rem}.head .av,.head .ph{margin-bottom:8px}
+.head strong{background:#fff;color:#13294b;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;text-transform:uppercase;font-weight:800;box-shadow:0 4px 12px #0006}
+.head .score,.head>div:first-child .score{color:#fff;font-style:italic;text-shadow:3px 3px 0 #0006}
+.lead{position:relative;font-weight:700;color:#fff;background:linear-gradient(90deg,#0b1a33,#1d4a78,#0b1a33)}
+.bar{height:9px;position:relative}.bar i{background:repeating-linear-gradient(115deg,#4b9cd3 0 10px,#6cb8ee 10px 18px);transition:width .6s}
+.box td:nth-child(2) span{transform:skewX(-14deg);border-radius:2px;border-left:3px solid #4b9cd3;border-right:3px solid #8b98ab}
+.box td:first-child.up{background:linear-gradient(90deg,#4b9cd33d,transparent);box-shadow:inset 5px 0 #4b9cd3}
+.box td:last-child.up{background:linear-gradient(270deg,#8b98ab40,transparent);box-shadow:inset -5px 0 #8b98ab;color:var(--navy)}
+.box tr:last-child td{background:#13294b;color:#fff;font-size:1.5rem}
+.box tr:last-child td span{background:#4b9cd3;color:#fff;border:0}
+.section{background:#13294b;color:#fff;border:0;padding:0;display:flex;align-items:stretch}
+h2.section{color:#fff}
+.section::before{content:"";width:34px;margin-right:12px;background:#4b9cd3;clip-path:polygon(0 0,100% 0,60% 100%,0 100%)}
+.section{line-height:36px}
+#myweek button.done{background:linear-gradient(160deg,#6cb8ee,#2b79b5);box-shadow:0 4px 10px #2b79b566}
+#myweek button.today{border:2px solid #13294b}
+#feed .card{border-left:5px solid #4b9cd3;padding-left:14px}
+#dots button{border-left:4px solid #4b9cd3}
+/* other tabs */
+#log,#league,#account{padding:12px}
+.card{border-radius:4px}
+#log>.card,#account>.card,#poll>.card{border-top:4px solid #4b9cd3}
+.card h2:not(.section){text-transform:uppercase;font-weight:800;border-left:6px solid #4b9cd3;padding-left:8px;text-align:left}
+#week{border:0!important;padding:0!important}
+#table td:first-child .av,#table td:first-child .ph{vertical-align:middle;margin:0 8px}
+.seg button,.primary{border-radius:3px;text-transform:uppercase}
+.ph{width:2.6rem;height:2.6rem;font-size:1.1rem}#account .ph{width:80px;height:80px;font-size:2rem}
+#standings th{background:#13294b;color:#fff;text-transform:uppercase}
+/* pull-up chat */
+.wrap{padding-bottom:80px}
+#chatopen{font-size:.85rem;min-height:40px;padding:6px 14px;position:fixed;right:12px;bottom:16px;z-index:6;background:#13294b;color:#fff;border:0;border-bottom:4px solid #4b9cd3;text-transform:uppercase;box-shadow:0 6px 18px #0006}
+#chat{position:fixed;left:0;right:0;bottom:0;margin:auto;max-width:640px;height:70vh;height:70dvh;z-index:10;display:flex;flex-direction:column;background:var(--card);border-radius:14px 14px 0 0;box-shadow:0 -8px 30px #0006;transform:translateY(105%);visibility:hidden;transition:transform .25s,visibility .25s}
+#chat.open{transform:none;visibility:visible}
+#chatclose{background:#13294b;color:#fff;border:0;border-bottom:4px solid #4b9cd3;border-radius:14px 14px 0 0;text-transform:uppercase}
+#chat #msgs{flex:1;height:auto;margin:0;padding:8px 12px}
+#chat .row{padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
+#msg{flex:1;min-width:0;font-size:16px}
+@media(max-width:700px){#chatopen{bottom:calc(68px + env(safe-area-inset-bottom))}}
+</style></head>
 <body>
-<header><span class="brand">John Suzuki Fan Club</span><nav hidden><button data-tab="matchups" class="on">Home</button><button data-tab="log">Check-in</button><button data-tab="poll">Poll</button><button data-tab="chat">Chat</button><button data-tab="standings">Leaderboard</button><button data-tab="account">Settings</button></nav></header>
+<header><span class="brand">John Suzuki Fan Club</span><nav hidden><button data-tab="home" class="on">Home</button><button data-tab="log">Check-in</button><button data-tab="league">League</button><button data-tab="account">You</button></nav></header>
 <div class="wrap">
 <p id="status">Loading…</p>
 <button id="signin" class="primary" hidden>Sign in with Google</button>
 <h1 id="sub">Beta season</h1>
 <main id="app" class="home" hidden>
+<section id="home">
 <section id="matchups" class="card">
   <div class="row"><button id="prev">‹</button><h2 id="week"></h2><button id="next">›</button></div>
-  <div class="row"><h2>Matchups</h2><div><button id="mprev" aria-label="Previous matchup">‹</button> <button id="mnext" aria-label="Next matchup">›</button></div></div>
   <div id="dots"></div>
   <div id="games" class="slides"></div>
-  <h2 style="margin-top:16px">My week</h2><div id="myweek"></div>
+  <h2 class="section">My week</h2><div id="myweek"></div>
 </section>
-<section id="chat" class="card" hidden><h2>League chat</h2><div id="msgs"></div>
-  <div class="row"><input id="msg" maxlength="500" placeholder="Message the league" style="flex:1"><button id="send" class="primary">Send</button></div></section>
+<h2 class="section">League activity</h2>
+<div id="feed"></div>
+</section>
 <section id="log" hidden><div class="card">
   <div class="row"><h2>Daily check-in</h2><select id="day"><option value="0">Today</option><option value="1">Yesterday</option></select></div>
   <div id="fields"></div>
   <p id="preview"></p>
   <button id="save" class="primary">Save check-in</button>
-</div><div class="card teaser"><h2>Sunday poll</h2><p>Vote on the week’s best achievements: +5, +3, +1</p></div></section>
+</div></section>
+<section id="league" hidden>
+<div class="seg"><button data-view="standings" class="on">Standings</button><button data-view="poll">Poll</button></div>
 <section id="poll" hidden>
   <div class="card"><h2>Proudest achievement</h2><p id="pollnote"></p>
     <div id="pollform"><textarea id="ach" rows="3" maxlength="200" placeholder="This week I…"></textarea><button id="submit" class="primary">Submit</button></div></div>
   <div id="ballot"></div>
 </section>
-<section id="standings" hidden><div class="card"><p id="champ"></p><table id="table"></table></div>
+<section id="standings"><div class="card"><p id="champ"></p><table id="table"></table></div>
+</section>
 </section>
 <section id="account" hidden>
   <div class="card" style="text-align:center"><h2>Profile</h2><div id="profile"></div>
@@ -151,6 +237,12 @@ summary{cursor:pointer;text-align:center;color:#6cb4e8;font-size:.85rem;padding:
   <button id="signout">Sign out</button>
 </section>
 </main>
+<button id="chatopen" aria-expanded="false" aria-controls="chat" hidden>League chat ▲</button>
+<div id="chat" role="dialog" aria-label="League chat" inert>
+  <button id="chatclose">League chat ▼</button>
+  <div id="msgs"></div>
+  <div class="row"><input id="msg" maxlength="500" placeholder="Message the league"><button id="send" class="primary">Send</button></div>
+</div>
 </div>
 <script type="module">
 const config = {
@@ -187,7 +279,7 @@ const votingOpen = () => new Date().getDay() === 0 && (new Date().getHours() >= 
   (players.length > 0 && players.every(p => entries.some(e => e.week === now() && e.uid === p.id))));
 const share = (x,y) => { const a = Math.max(0,x), b = Math.max(0,y); return a+b ? Math.round(100*a/(a+b)) : 50; };
 const name = id => { const p = players.find(p => p.id === id);
-  return p ? `${avatar(p)}<br>${esc(p.name)}<br><small>${esc(p.real ?? '')}</small>` : 'League average'; };
+  return p ? `${avatar(p) || `<span class="ph">${esc(p.name[0] ?? '?')}</span>`}<br>${esc(p.name)}<br><small>${esc(p.real ?? '')}</small>` : 'League average'; };
 const inWeek = (id,k) => days.filter(w => w.uid === id && weekOf(w.date) === k);
 const tally = (uid,k) => votes.filter(v => v.week === k && v.choice === uid).length;
 function bonus(uid,k) { // counts once the week is over; ties share the higher prize
@@ -230,12 +322,12 @@ function render() {
     <div class="head"><div>${name(a)}<div class="score">${score(a,week,b)}</div></div><strong>vs</strong><div>${name(b)}<div class="score">${score(b,week,a)}</div></div></div>
     <div class="lead">${status(a,b)}</div>
     <div class="bar" role="img" aria-label="Share of points"><i style="width:${share(score(a,week,b), score(b,week,a))}%"></i></div>
-    <details><summary>Score breakdown</summary><table class="box">${all.map(c => `<tr><td>${cell(a,b,c)}</td><td>${c[0]}</td><td>${cell(b,a,c)}</td></tr>`).join('')}
-    <tr><td>${score(a,week,b)}</td><td>Total</td><td>${score(b,week,a)}</td></tr></table></details></div>`).join('');
+    <table class="box">${all.map(c => `<tr><td class="${cell(a,b,c) > cell(b,a,c) ? 'up' : ''}">${cell(a,b,c)}</td><td><span>${c[0].split(' (')[0].replace('Over 3 hours of screen time','Screen time').replace('More than 3 alcoholic drinks','Drinks')}</span></td><td class="${cell(b,a,c) > cell(a,b,c) ? 'up' : ''}">${cell(b,a,c)}</td></tr>`).join('')}
+    <tr><td>${score(a,week,b)}</td><td><span>Total</span></td><td>${score(b,week,a)}</td></tr></table></div>`).join('');
   $('games').querySelectorAll('details').forEach((d,i) => d.open = !!open[i]);
   $('games').scrollLeft = left;
   $('dots').innerHTML = games.map(([a,b],i) => `<button data-i="${i}">${short(a)} <b>${score(a,week,b)}</b><br>${short(b)} <b>${score(b,week,a)}</b></button>`).join('');
-  renderWeek(); renderChat();
+  renderWeek(); renderChat(); renderFeed();
   dot();
 
   const rec = players.map(p => ({id:p.id, w:0, l:0, t:0, pts:0}));
@@ -306,18 +398,18 @@ function renderExtras() {
   const weeks = Array.from({length: Math.max(0, done)}, (_,k) => k);
   const list = [
     ['First step', 'Log one day', mine.length >= 1],
-    ['On fire', '7-day check-in streak', best >= 7],
+    ['On fire', '7-day check-in streak', best >= 7, [best,7]],
     ['Perfect day', 'All five activities, no penalties', mine.some(d => points(d) === 5)],
-    ['Gym rat', '10 gym days', count('gym') >= 10],
-    ['Road runner', '10 cardio days', count('cardio') >= 10],
-    ['Bookworm', '10 reading days', count('reading') >= 10],
+    ['Gym rat', '10 gym days', count('gym') >= 10, [count('gym'),10]],
+    ['Road runner', '10 cardio days', count('cardio') >= 10, [count('cardio'),10]],
+    ['Bookworm', '10 reading days', count('reading') >= 10, [count('reading'),10]],
     ['Clean week', '7 days logged, no penalties', weeks.some(k => { const w = inWeek(me,k);
       return w.length === 7 && w.every(d => !d.counts?.screen && !d.counts?.drinks); })],
     ['Crowd favorite', 'Win a weekly poll', weeks.some(k => bonus(me,k) === BONUS[0])],
     ['First win', 'Win a matchup', Object.values(headToHead(me)).some(h => h.w) ||
       weeks.some(k => pairs(k).some(([a,b]) => a === me && !b && total(me,k) > score(b,k,a)))]
   ];
-  $('badges').innerHTML = list.map(([t,d,got],i) => `<div class="badge ${got?'got':''}">${medal(i)}<b>${t}</b><br><small>${d}</small></div>`).join('');
+  $('badges').innerHTML = list.map(([t,d,got,p],i) => `<div class="badge ${got?'got':''}">${medal(i)}<b>${t}</b><br><small>${d}</small>${p && !got ? `<br><progress value="${p[0]}" max="${p[1]}"></progress><small>${p[0]} of ${p[1]}</small>` : ''}</div>`).join('');
 }
 
 // Hexagon medal with a line icon for each badge (24x24 paths).
@@ -360,6 +452,40 @@ function renderChat() {
   if (newest !== lastMsg) { lastMsg = newest; $('msgs').scrollTop = $('msgs').scrollHeight; }
 }
 
+const streakTo = (uid,date) => { const have = new Set(days.filter(d => d.uid === uid).map(d => d.date));
+  const [y,m,n] = date.split('-').map(Number), d = new Date(y,m-1,n); let run = 0;
+  while (have.has(ymd(d))) { run++; d.setDate(d.getDate()-1); } return run; };
+function dayBadges(uid, keep) { // badges that come from check-ins alone
+  const mine = days.filter(d => d.uid === uid && weekOf(d.date) >= 0 && weekOf(d.date) < WEEKS && keep(d.date));
+  const count = id => mine.filter(d => d.counts?.[id] === 1).length;
+  return [mine.length && 'First step', mine.some(d => streakTo(uid,d.date) >= 7) && 'On fire',
+    mine.some(d => points(d) === 5) && 'Perfect day', count('gym') >= 10 && 'Gym rat',
+    count('cardio') >= 10 && 'Road runner', count('reading') >= 10 && 'Bookworm'].filter(Boolean);
+}
+function renderFeed() {
+  const who = (id,when) => { const p = players.find(p => p.id === id);
+    return `<div class="who">${p ? avatar(p) : ''}<div><b>${short(id)}</b><br><small>${esc(when)}</small></div></div>`; };
+  const nice = date => { const [y,m,d] = date.split('-').map(Number);
+    return new Date(y,m-1,d).toLocaleDateString([], {weekday:'long', month:'short', day:'numeric'}); };
+  const items = days.map(w => ({date:w.date, id:`${w.uid}_${w.date}`, body: () => {
+    const had = dayBadges(w.uid, d => d < w.date);
+    const got = dayBadges(w.uid, d => d <= w.date).filter(b => !had.includes(b));
+    const done = ITEMS.filter(([id,,p]) => p > 0 && w.counts?.[id] === 1);
+    return `${who(w.uid, nice(w.date))}<div class="stats"><div><small>Points</small><b>${points(w)}</b></div><div><small>Activities</small><b>${done.length}</b></div><div><small>Streak</small><b>${streakTo(w.uid,w.date)}</b></div></div>
+      ${done.map(([,label]) => `<span class="chip">${label.split(' (')[0]}</span>`).join('')}${got.map(b => `<div><b>New badge: ${b}</b></div>`).join('')}`; }}));
+  for (let k = 0; k < Math.min(now(), WEEKS); k++) {
+    const end = new Date(start); end.setDate(end.getDate() + 7*(k+1));
+    const date = ymd(end);
+    for (const e of entries.filter(e => e.week === k)) items.push({date, id:`e_${k}_${e.uid}`, body: () =>
+      `${who(e.uid, `Week ${k+1} achievement`)}<p>${esc(e.text)}</p>${bonus(e.uid,k) ? `<span class="chip">Poll bonus +${bonus(e.uid,k)}</span>` : ''}`});
+    for (const [a,b] of pairs(k)) items.push({date, id:`m_${k}_${a}`, body: () =>
+      `<small>Week ${k+1} final</small><div class="head"><div>${short(a)}<div class="score">${score(a,k,b)}</div></div><span>vs</span><div>${short(b)}<div class="score">${score(b,k,a)}</div></div></div>`});
+  }
+  $('feed').innerHTML = items.sort((a,b) => b.date.localeCompare(a.date)).slice(0,25).map(i => {
+    return `<div class="card">${i.body()}</div>`;
+  }).join('') || '<div class="card">No activity yet. Check in to start the feed.</div>';
+}
+
 const dayKey = () => { const d = new Date(); d.setDate(d.getDate() - +$('day').value); return ymd(d); };
 const formCounts = () => Object.fromEntries(ITEMS.map(([id]) => [id, $(id).checked ? 1 : 0]));
 const preview = () => $('preview').textContent = `This day: ${points({counts: formCounts()})} points`;
@@ -369,23 +495,19 @@ function fill() {
   dirty = false; preview();
 }
 const theme = dark => { document.documentElement.dataset.theme = dark ? 'dark' : ''; $('dark').checked = dark; };
-try { theme(localStorage.getItem('dark') !== '0'); } catch {}
+try { theme(localStorage.getItem('dark') === '1'); } catch {}
 $('dark').onchange = () => { theme($('dark').checked); try { localStorage.setItem('dark', $('dark').checked ? '1' : '0'); } catch {} };
 $('fields').innerHTML = ITEMS.map(([id,label,p]) => `<label class="check"><input type="checkbox" id="${id}">${label}<b>${p > 0 ? '+' : ''}${p}</b></label>`).join('');
 $('fields').onchange = () => { dirty = true; preview(); };
 $('day').onchange = fill;
 document.querySelector('nav').onclick = e => {
   if (!e.target.dataset.tab) return;
-  $('app').classList.toggle('home', e.target.dataset.tab === 'matchups');
   for (const b of document.querySelectorAll('nav button')) {
     b.classList.toggle('on', b === e.target); $(b.dataset.tab).hidden = b !== e.target;
   }
   $('status').textContent = '';
-  if (e.target.dataset.tab === 'chat') $('msgs').scrollTop = $('msgs').scrollHeight;
 };
 $('games').onscroll = dot;
-$('mprev').onclick = () => $('games').scrollBy({left: -step(), behavior: 'smooth'});
-$('mnext').onclick = () => $('games').scrollBy({left: step(), behavior: 'smooth'});
 $('dots').onclick = e => { const t = e.target.closest('button'); if (t) $('games').scrollTo({left: t.dataset.i * step(), behavior: 'smooth'}); };
 $('prev').onclick = () => { $('games').scrollLeft = 0; week = Math.max(Math.min(now(), 0), week-1); render(); };
 $('next').onclick = () => { $('games').scrollLeft = 0; week = Math.min(WEEKS-1, week+1); render(); };
@@ -426,7 +548,21 @@ const send = async () => {
   catch { $('msg').value = text; $('status').textContent = 'Message not sent. Check the Firestore rules.'; }
 };
 $('send').onclick = send;
+const chatBox = open => {
+  $('chat').classList.toggle('open', open); $('chat').inert = !open;
+  $('chatopen').setAttribute('aria-expanded', open);
+  if (open) $('msgs').scrollTop = $('msgs').scrollHeight;
+};
+$('chatopen').onclick = () => chatBox(true);
+$('chatclose').onclick = () => chatBox(false);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') chatBox(false); });
 $('msg').onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) send(); };
+document.querySelector('.seg').onclick = e => {
+  if (!e.target.dataset.view) return;
+  for (const b of document.querySelectorAll('.seg button')) {
+    b.classList.toggle('on', b === e.target); $(b.dataset.view).hidden = b !== e.target;
+  }
+};
 $('signout').onclick = async () => { await U.signOut(auth); location.reload(); };
 let img, ox = 0, oy = 0, last;
 function draw() {
@@ -475,7 +611,7 @@ U.onAuthStateChanged(auth, async user => {
       s => { messages = s.docs.map(d => ({id:d.id, ...d.data()})).reverse(); renderChat(); },
       () => $('status').textContent = 'Chat needs the new Firestore rules.');
     watch('entries', d => entries = d); watch('votes', d => votes = d);
-    $('app').hidden = false; document.querySelector('nav').hidden = false; $('signin').hidden = true; $('status').textContent = ''; refresh();
+    $('app').hidden = false; document.querySelector('nav').hidden = false; $('chatopen').hidden = false; $('signin').hidden = true; $('status').textContent = ''; refresh();
   } catch { fail(); }
 });
 </script>

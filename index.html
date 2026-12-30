@@ -6,24 +6,25 @@
 <title>John Suzuki Fan Club</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
 <style>
-:root{--blue:#1d5fbf;--navy:#13315c;--gray:#eef1f5;--line:#d5dce5;--tint:#e3edfb;--muted:#52606d}
+:root{--blue:#1d5fbf;--navy:#13315c;--gray:#eef1f5;--line:#d5dce5;--tint:#e3edfb;--muted:#52606d;--card:#fff;--text:#1f2933}
+:root[data-theme=dark]{--blue:#3b82d6;--navy:#dbe7f7;--gray:#0e1621;--line:#2c3b4f;--tint:#1c3150;--muted:#9fb0c3;--card:#172231;--text:#e6edf5;color-scheme:dark}
 *{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;min-height:100vh;background:var(--gray);color:#1f2933;font:16px/1.5 Inter,sans-serif}
+body{margin:0;min-height:100vh;background:var(--gray);color:var(--text);font:16px/1.5 Inter,sans-serif}
 .waves{position:fixed;left:0;bottom:0;width:100%;height:42%;z-index:-1;pointer-events:none}
 h1,h2,.score,.brand{font-family:'Space Grotesk',sans-serif;color:var(--navy);margin:0;line-height:1.2}
-header{background:var(--navy);padding:14px 20px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+header{background:#13315c;padding:14px 20px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
 .brand{color:#fff;font-size:1.5rem}
 nav{display:flex;flex-wrap:wrap;gap:4px}
 nav button{background:none;border:0;border-bottom:3px solid transparent;color:#fff;min-height:44px;padding:0 10px}
 nav button.on{border-bottom-color:#fff}
 .wrap{max-width:760px;margin:auto;padding:24px 16px}
 #sub{font-size:1.8rem;margin-bottom:16px}
-input,select,button,textarea{font:inherit;color:var(--navy);background:#fff;border:1px solid var(--line);border-radius:8px;padding:.6rem;min-height:44px}
+input,select,button,textarea{font:inherit;color:var(--navy);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:.6rem;min-height:44px}
 button{cursor:pointer;font-weight:600}textarea{width:100%}
 .primary{background:var(--blue);color:#fff;border-color:var(--blue);border-radius:10px}
 #save,#submit{width:100%}
 h2{font-size:1.25rem}
-.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:24px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:24px}
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .slides{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;align-items:flex-start;scrollbar-width:none;margin-top:12px}
 .slide{flex:0 0 100%;scroll-snap-align:start;background:var(--gray);border-radius:10px;padding:20px 12px}
@@ -93,6 +94,9 @@ table{width:100%;border-collapse:collapse}td,th{padding:.55rem .4rem;border-bott
     <div class="row"><input id="nick" maxlength="24" placeholder="Username"><button id="rename">Save username</button></div></div>
   <div class="card"><h2>My season</h2><table id="stats"></table></div>
   <div class="card"><h2>Badges</h2><div id="badges" class="badges"></div></div>
+  <div class="card"><h2>Feedback</h2><p><small>Ideas, bugs or complaints. Your name is attached.</small></p>
+    <textarea id="fb" rows="3" maxlength="1000"></textarea><button id="sendfb" class="primary">Send feedback</button></div>
+  <label class="card check">Dark mode<input id="dark" type="checkbox" style="margin-left:auto"></label>
   <button id="signout">Sign out</button>
 </section>
 </main>
@@ -130,6 +134,8 @@ const avatar = p => { const src = p.photo || p.google;
 const DEADLINE = 15; // Sunday, 24-hour clock: 15 = 3 pm
 const votingOpen = () => new Date().getDay() === 0 && (new Date().getHours() >= DEADLINE ||
   (players.length > 0 && players.every(p => entries.some(e => e.week === now() && e.uid === p.id))));
+const checked = id => !id || week !== now() ? '' :
+  `<br><small>${days.some(d => d.uid === id && d.date === ymd(new Date())) ? '✅ Checked in today' : '⏳ Not checked in yet'}</small>`;
 const name = id => { const p = players.find(p => p.id === id);
   return p ? `${avatar(p)}<br>${esc(p.name)}<br><small>${esc(p.real ?? '')}</small>` : 'League average'; };
 const inWeek = (id,k) => days.filter(w => w.uid === id && weekOf(w.date) === k);
@@ -170,7 +176,7 @@ function render() {
   const left = $('games').scrollLeft;
   const games = pairs(week).sort((x,y) => y.includes(me) - x.includes(me));
   $('games').innerHTML = games.map(([a,b],i) => `<div class="slide"><div class="count">Matchup ${i+1} of ${games.length}</div>
-    <div class="head"><div>${name(a)}<div class="score">${score(a,week,b)}</div></div><strong>vs</strong><div>${name(b)}<div class="score">${score(b,week,a)}</div></div></div>
+    <div class="head"><div>${name(a)}${checked(a)}<div class="score">${score(a,week,b)}</div></div><strong>vs</strong><div>${name(b)}${checked(b)}<div class="score">${score(b,week,a)}</div></div></div>
     <table class="box">${all.map(c => `<tr><td>${cell(a,b,c)}</td><td>${c[0]}</td><td>${cell(b,a,c)}</td></tr>`).join('')}
     <tr><td>${score(a,week,b)}</td><td>Total</td><td>${score(b,week,a)}</td></tr></table></div>`).join('');
   $('games').scrollLeft = left;
@@ -267,6 +273,9 @@ function fill() {
   for (const [id] of ITEMS) $(id).checked = w?.counts?.[id] === 1;
   dirty = false; preview();
 }
+const theme = dark => { document.documentElement.dataset.theme = dark ? 'dark' : ''; $('dark').checked = dark; };
+try { theme(localStorage.getItem('dark') === '1'); } catch {}
+$('dark').onchange = () => { theme($('dark').checked); try { localStorage.setItem('dark', $('dark').checked ? '1' : '0'); } catch {} };
 $('fields').innerHTML = ITEMS.map(([id,label,p]) => `<label class="check"><input type="checkbox" id="${id}">${label}<b>${p > 0 ? '+' : ''}${p}</b></label>`).join('');
 $('fields').onchange = () => { dirty = true; preview(); };
 $('day').onchange = fill;
@@ -303,6 +312,11 @@ const app = A.initializeApp(config), auth = U.getAuth(app), db = F.getFirestore(
 const fail = () => $('status').textContent = 'Could not load the league. Check your email list and Firestore rules.';
 $('signin').onclick = () => U.signInWithPopup(auth, new U.GoogleAuthProvider()).catch(fail);
 put = (c,id,data) => F.setDoc(F.doc(db,c,id), data, {merge: c === 'players'});
+$('sendfb').onclick = () => { const text = $('fb').value.trim();
+  if (text) attempt(async () => {
+    await F.addDoc(F.collection(db,'feedback'), {uid: me, name: auth.currentUser.displayName || '', text, sent: new Date().toLocaleString()});
+    $('fb').value = '';
+  }, 'Feedback sent. Thanks!'); };
 $('signout').onclick = async () => { await U.signOut(auth); location.reload(); };
 let img, ox = 0, oy = 0, last;
 function draw() {

@@ -116,6 +116,9 @@ let week = Math.min(now(), WEEKS-1);
 
 const avatar = p => { const src = p.photo || p.google;
   return src ? `<img class="av" alt="" referrerpolicy="no-referrer" src="${esc(src)}">` : ''; };
+const DEADLINE = 15; // Sunday, 24-hour clock: 15 = 3 pm
+const votingOpen = () => new Date().getDay() === 0 && (new Date().getHours() >= DEADLINE ||
+  (players.length > 0 && players.every(p => entries.some(e => e.week === now() && e.uid === p.id))));
 const name = id => { const p = players.find(p => p.id === id);
   return p ? `${avatar(p)}<br>${esc(p.name)}<br><small>${esc(p.real ?? '')}</small>` : 'League average'; };
 const inWeek = (id,k) => days.filter(w => w.uid === id && weekOf(w.date) === k);
@@ -190,10 +193,11 @@ function render() {
     rec.map((r,i) => `<tr><td>${i+1}. ${name(r.id)}</td><td>${r.w}-${r.l}-${r.t}</td><td>${r.pts}</td></tr>`).join('');
 
   const sunday = new Date().getDay() === 0 && cur < WEEKS;
-  $('pollform').hidden = !sunday;
+  const voting = sunday && votingOpen();
+  $('pollform').hidden = !sunday || voting;
   const mine = entries.find(e => e.week === cur && e.uid === me);
   if (mine && document.activeElement !== $('ach') && !$('ach').value) $('ach').value = mine.text;
-  $('pollnote').textContent = sunday ? 'Submit and vote before midnight. You can change either until then. 1st +5, 2nd +3, 3rd +1.' : 'Opens Sunday. Last week’s results are below.';
+  $('pollnote').textContent = sunday ? (voting ? 'Entries are locked. Vote before midnight: 1st +5, 2nd +3, 3rd +1.' : 'Submit by 3 pm. Voting opens then, or as soon as everyone has submitted.') : 'Opens Sunday. Last week’s results are below.';
   const shown = sunday ? cur : Math.min(cur-1, WEEKS-1);
   const vote = votes.find(v => v.week === shown && v.uid === me)?.choice;
   $('ballot').innerHTML = entries.filter(e => e.week === shown)
@@ -201,6 +205,7 @@ function render() {
     .map(e => `<div class="card"><b>${name(e.uid)}</b><p>${esc(e.text)}</p>${
       !sunday ? `${tally(e.uid,shown)} votes, +${bonus(e.uid,shown)}`
       : e.uid === me ? '<small>Your entry</small>'
+      : !voting ? '<small>Voting not open yet</small>'
       : `<button data-vote="${esc(e.uid)}" class="${vote === e.uid ? 'primary' : ''}">${vote === e.uid ? 'Voted ✓' : 'Vote'}</button>`}</div>`).join('');
 }
 
@@ -235,11 +240,12 @@ const attempt = async (fn, ok) => {
 };
 $('save').onclick = () => attempt(async () => { await put('workouts', `${me}_${dayKey()}`, {uid: me, date: dayKey(), counts: formCounts()}); dirty = false; }, 'Day saved.');
 $('submit').onclick = () => { const text = $('ach').value.trim();
-  if (text && new Date().getDay() === 0) attempt(() => put('entries', `${now()}_${me}`, {uid: me, week: now(), text}), 'Submitted.'); };
+  if (text && new Date().getDay() === 0 && !votingOpen()) attempt(() => put('entries', `${now()}_${me}`, {uid: me, week: now(), text}), 'Submitted.'); };
 $('ballot').onclick = e => { const choice = e.target.dataset.vote;
-  if (choice && new Date().getDay() === 0) attempt(() => put('votes', `${now()}_${me}`, {uid: me, week: now(), choice}), 'Vote saved.'); };
+  if (choice && votingOpen()) attempt(() => put('votes', `${now()}_${me}`, {uid: me, week: now(), choice}), 'Vote saved.'); };
 $('rename').onclick = () => { const n = $('nick').value.trim(); if (n) attempt(() => put('players', me, {name: n}), 'Name saved.'); };
 const refresh = () => { render(); if (!dirty) fill(); };
+setInterval(() => { if (me) render(); }, 30000); // opens voting on time
 
 const v = 'https://www.gstatic.com/firebasejs/10.12.2/firebase-';
 const [A, U, F] = await Promise.all(['app','auth','firestore'].map(x => import(v + x + '.js')));

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>John Suzuki Fan Club</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{--blue:#1d5fbf;--navy:#13315c;--gray:#eef1f5;--line:#d5dce5;--tint:#e3edfb;--muted:#52606d;--card:#fff;--text:#1f2933}
 :root[data-theme=dark]{--blue:#3b82d6;--navy:#dbe7f7;--gray:#0e1621;--line:#2c3b4f;--tint:#1c3150;--muted:#9fb0c3;--card:#172231;--text:#e6edf5;color-scheme:dark}
@@ -62,10 +62,36 @@ table{width:100%;border-collapse:collapse}td,th{padding:.55rem .4rem;border-bott
 .check input.switch::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}
 .check input.switch:checked{background:var(--blue)}
 .check input.switch:checked::after{transform:translateX(20px)}
+/* retro theme */
+:root[data-theme=dark]{--blue:#4b9cd3;--navy:#e8f1ff;--gray:#0b1020;--line:#2b3658;--tint:#1d2a4d;--muted:#93a1c4;--card:#141b30;--text:#e8f1ff}
+body,input,button,textarea,select{font-family:'Pixelify Sans',monospace}
+body{font-size:17px}
+h1,h2,.score,.brand{font-family:'Press Start 2P',monospace;line-height:1.5}
+.brand{font-size:.85rem}#sub{font-size:1rem}h2{font-size:.85rem}
+*,*::after{border-radius:0!important}
+header{border-bottom:4px solid #4b9cd3}
+.card{border:3px solid var(--line);box-shadow:4px 4px 0 #0004;padding:14px}
+button{box-shadow:3px 3px 0 #0005}button:active{transform:translate(3px,3px);box-shadow:none}
+nav button,#dots button{box-shadow:none}
+.slide{background:none;padding:8px 0}
+.count{color:var(--muted)}
+.head{grid-template-columns:1fr auto 1fr;align-items:end;background:var(--tint);border:3px solid var(--blue);padding:12px 8px}
+.head .score{font-size:1.7rem;margin-top:8px}
+.av{image-rendering:pixelated;width:3.2rem;height:3.2rem;border-width:3px}
+.bar{height:14px;margin:8px 0;background:repeating-linear-gradient(90deg,#8a97ab 0 8px,transparent 8px 10px)}
+.bar i{display:block;height:100%;background:repeating-linear-gradient(90deg,var(--blue) 0 8px,var(--card) 8px 10px)}
+.box td{border-bottom:2px solid var(--line)}
+.box td:nth-child(2){font-size:.9rem;color:var(--muted)}
+.box td:first-child,.box td:last-child{font-size:1.15rem}
+@media(max-width:700px){
+  header nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:#13315c;border-top:4px solid #4b9cd3;flex-wrap:nowrap;padding-bottom:env(safe-area-inset-bottom)}
+  nav button{flex:1;padding:0 2px;font-size:.8rem;min-height:56px}
+  nav button.on{background:#4b9cd3}
+  body{padding-bottom:80px}
+}
 </style>
 </head>
 <body>
-<svg class="waves" aria-hidden="true" viewBox="0 0 1440 320" preserveAspectRatio="none"><path fill="#1d5fbf" fill-opacity=".07" d="M0 120C240 40 480 40 720 120S1200 200 1440 100V320H0Z"/><path fill="#1d5fbf" fill-opacity=".08" d="M0 200C300 130 520 260 820 210S1220 120 1440 190V320H0Z"/><path fill="#13315c" fill-opacity=".07" d="M0 270C260 220 500 310 780 280S1200 230 1440 270V320H0Z"/></svg>
 <header><span class="brand">John Suzuki Fan Club</span><nav hidden><button data-tab="matchups" class="on">Home</button><button data-tab="log">Check-in</button><button data-tab="poll">Poll</button><button data-tab="standings">Leaderboard</button><button data-tab="account">Settings</button></nav></header>
 <div class="wrap">
 <p id="status">Loading…</p>
@@ -140,6 +166,7 @@ const avatar = p => { const src = p.photo || p.google;
 const DEADLINE = 15; // Sunday, 24-hour clock: 15 = 3 pm
 const votingOpen = () => new Date().getDay() === 0 && (new Date().getHours() >= DEADLINE ||
   (players.length > 0 && players.every(p => entries.some(e => e.week === now() && e.uid === p.id))));
+const share = (x,y) => { const a = Math.max(0,x), b = Math.max(0,y); return a+b ? Math.round(100*a/(a+b)) : 50; };
 const name = id => { const p = players.find(p => p.id === id);
   return p ? `${avatar(p)}<br>${esc(p.name)}<br><small>${esc(p.real ?? '')}</small>` : 'League average'; };
 const inWeek = (id,k) => days.filter(w => w.uid === id && weekOf(w.date) === k);
@@ -181,6 +208,7 @@ function render() {
   const games = pairs(week).sort((x,y) => y.includes(me) - x.includes(me));
   $('games').innerHTML = games.map(([a,b],i) => `<div class="slide"><div class="count">Matchup ${i+1} of ${games.length}</div>
     <div class="head"><div>${name(a)}<div class="score">${score(a,week,b)}</div></div><strong>vs</strong><div>${name(b)}<div class="score">${score(b,week,a)}</div></div></div>
+    <div class="bar" role="img" aria-label="Share of points"><i style="width:${share(score(a,week,b), score(b,week,a))}%"></i></div>
     <table class="box">${all.map(c => `<tr><td>${cell(a,b,c)}</td><td>${c[0]}</td><td>${cell(b,a,c)}</td></tr>`).join('')}
     <tr><td>${score(a,week,b)}</td><td>Total</td><td>${score(b,week,a)}</td></tr></table></div>`).join('');
   $('games').scrollLeft = left;
@@ -294,7 +322,7 @@ function fill() {
   dirty = false; preview();
 }
 const theme = dark => { document.documentElement.dataset.theme = dark ? 'dark' : ''; $('dark').checked = dark; };
-try { theme(localStorage.getItem('dark') === '1'); } catch {}
+try { theme(localStorage.getItem('dark') !== '0'); } catch {}
 $('dark').onchange = () => { theme($('dark').checked); try { localStorage.setItem('dark', $('dark').checked ? '1' : '0'); } catch {} };
 $('fields').innerHTML = ITEMS.map(([id,label,p]) => `<label class="check"><input type="checkbox" id="${id}">${label}<b>${p > 0 ? '+' : ''}${p}</b></label>`).join('');
 $('fields').onchange = () => { dirty = true; preview(); };

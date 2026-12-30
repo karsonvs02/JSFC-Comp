@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>John Suzuki Fan Club</title>
-<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--blue:#1d5fbf;--navy:#13315c;--gray:#eef1f5;--line:#d5dce5;--tint:#e3edfb;--muted:#52606d;--card:#fff;--text:#1f2933}
 :root[data-theme=dark]{--blue:#3b82d6;--navy:#dbe7f7;--gray:#0e1621;--line:#2c3b4f;--tint:#1c3150;--muted:#9fb0c3;--card:#172231;--text:#e6edf5;color-scheme:dark}
@@ -62,37 +62,53 @@ table{width:100%;border-collapse:collapse}td,th{padding:.55rem .4rem;border-bott
 .check input.switch::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}
 .check input.switch:checked{background:var(--blue)}
 .check input.switch:checked::after{transform:translateX(20px)}
-/* retro theme */
-:root[data-theme=dark]{--blue:#4b9cd3;--navy:#e8f1ff;--gray:#0b1020;--line:#2b3658;--tint:#1d2a4d;--muted:#93a1c4;--card:#141b30;--text:#e8f1ff}
-body,input,button,textarea,select{font-family:'Pixelify Sans',monospace}
-body{font-size:17px}
-h1,h2,.score,.brand{font-family:'Press Start 2P',monospace;line-height:1.5}
-.brand{font-size:.85rem}#sub{font-size:1rem}h2{font-size:.85rem}
-*,*::after{border-radius:0!important}
-header{border-bottom:4px solid #4b9cd3}
-.card{border:3px solid var(--line);box-shadow:4px 4px 0 #0004;padding:14px}
-button{box-shadow:3px 3px 0 #0005}button:active{transform:translate(3px,3px);box-shadow:none}
-nav button,#dots button{box-shadow:none}
-.slide{background:none;padding:8px 0}
-.count{color:var(--muted)}
-.head{grid-template-columns:1fr auto 1fr;align-items:end;background:var(--tint);border:3px solid var(--blue);padding:12px 8px}
-.head .score{font-size:1.7rem;margin-top:8px}
-.av{image-rendering:pixelated;width:3.2rem;height:3.2rem;border-width:3px}
-.bar{height:14px;margin:8px 0;background:repeating-linear-gradient(90deg,#8a97ab 0 8px,transparent 8px 10px)}
-.bar i{display:block;height:100%;background:repeating-linear-gradient(90deg,var(--blue) 0 8px,var(--card) 8px 10px)}
-.box td{border-bottom:2px solid var(--line)}
-.box td:nth-child(2){font-size:.9rem;color:var(--muted)}
-.box td:first-child,.box td:last-child{font-size:1.15rem}
+/* app theme */
+:root[data-theme=dark]{--blue:#6cb4e8;--navy:#f0f4fb;--gray:#141826;--line:#2a3148;--tint:#262e47;--muted:#8d97b3;--card:#1d2335;--text:#e8ecf6}
+body,input,button,textarea,select,h1,h2,.score,.brand{font-family:Poppins,sans-serif;font-weight:500}
+h1,h2,.score,.brand,button{font-weight:600}
+body{font-size:15px}
+h2{font-size:1.05rem}#sub{font-size:1.4rem}.brand{font-size:1.15rem}
+.score{font-weight:700;font-variant-numeric:tabular-nums;font-size:2.2rem}
+header{background:#101423;border-bottom:1px solid #2a3148}
+nav button{border:0;border-radius:20px;min-height:36px;color:#aab3cc;box-shadow:none}
+nav button.on{background:#6cb4e8;color:#0d1220}
+.card{border:0;border-radius:16px;padding:16px;margin-bottom:12px}
+button{border-radius:20px}.primary{background:#6cb4e8;border-color:#6cb4e8;color:#0d1220}
+.slide{background:none;padding:4px 0}.count{color:var(--muted);font-size:.8rem}
+.head{align-items:start;background:var(--tint);border-radius:14px;padding:14px 8px;font-size:.9rem}
+.bar{height:6px;background:#8d97b3;border-radius:3px;margin:10px 0;overflow:hidden}
+.bar i{display:block;height:100%;background:#6cb4e8}
+td,th{border-bottom:1px solid var(--line)}th{color:var(--muted);font-size:.8rem;font-weight:500}
+.box td:nth-child(2){font-size:.72rem;color:var(--c,#6cb4e8)}
+.box tr:nth-child(1){--c:#ff6b8a}.box tr:nth-child(2){--c:#ffa94d}.box tr:nth-child(3){--c:#b197fc}
+.box tr:nth-child(4){--c:#63d6a5}.box tr:nth-child(5){--c:#e8c547}
+#table tr:nth-child(2){background:var(--tint)}
+.check{background:var(--tint);border:0;border-radius:12px;padding:6px 12px;margin:8px 0;min-height:52px}
+.check:has(:checked){box-shadow:inset 3px 0 0 #6cb4e8}
+#ballot .card p{margin:6px 0 10px}
+.badge{border:0;border-radius:14px;background:var(--tint)}
+input,textarea,select{border-radius:12px}
 @media(max-width:700px){
-  header nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:#13315c;border-top:4px solid #4b9cd3;flex-wrap:nowrap;padding-bottom:env(safe-area-inset-bottom)}
-  nav button{flex:1;padding:0 2px;font-size:.8rem;min-height:56px}
-  nav button.on{background:#4b9cd3}
+  header nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:#101423;border-top:1px solid #2a3148;flex-wrap:nowrap;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+  nav button{flex:1;padding:0 2px;font-size:.75rem;min-height:44px}
   body{padding-bottom:80px}
 }
+#dots{display:flex;gap:8px;overflow-x:auto;margin-top:10px;text-align:left}
+#dots button{flex:0 0 auto;width:auto;height:auto;min-height:0;margin:0;border-radius:12px!important;background:var(--tint);border:2px solid transparent;padding:6px 10px;font-size:.75rem;text-align:left;color:var(--text)}
+#dots button.on{background:var(--tint);border-color:#6cb4e8}
+.lead{text-align:center;color:var(--muted);font-size:.8rem;margin-top:8px}
+summary{cursor:pointer;text-align:center;color:#6cb4e8;font-size:.85rem;padding:6px}
+#myweek{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px;text-align:center;font-size:.7rem;color:var(--muted)}
+#myweek button{width:100%;aspect-ratio:1;min-height:0;padding:0;border-radius:50%;background:var(--tint);border:2px solid transparent}
+#myweek button.today{border-color:#6cb4e8}#myweek button.done{background:#6cb4e8;color:#0d1220}
+#msgs{height:55vh;overflow-y:auto;margin-bottom:10px}
+.msg{width:fit-content;max-width:85%;background:var(--tint);border-radius:14px;padding:8px 12px;margin:6px 0;overflow-wrap:anywhere}
+.msg.me{margin-left:auto;background:#6cb4e8;color:#0d1220}.msg small{display:block;font-size:.7rem;color:inherit;opacity:.75}
+@media(max-width:700px){nav button{font-size:.66rem}}
 </style>
 </head>
 <body>
-<header><span class="brand">John Suzuki Fan Club</span><nav hidden><button data-tab="matchups" class="on">Home</button><button data-tab="log">Check-in</button><button data-tab="poll">Poll</button><button data-tab="standings">Leaderboard</button><button data-tab="account">Settings</button></nav></header>
+<header><span class="brand">John Suzuki Fan Club</span><nav hidden><button data-tab="matchups" class="on">Home</button><button data-tab="log">Check-in</button><button data-tab="poll">Poll</button><button data-tab="chat">Chat</button><button data-tab="standings">Leaderboard</button><button data-tab="account">Settings</button></nav></header>
 <div class="wrap">
 <p id="status">Loading…</p>
 <button id="signin" class="primary" hidden>Sign in with Google</button>
@@ -101,9 +117,12 @@ nav button,#dots button{box-shadow:none}
 <section id="matchups" class="card">
   <div class="row"><button id="prev">‹</button><h2 id="week"></h2><button id="next">›</button></div>
   <div class="row"><h2>Matchups</h2><div><button id="mprev" aria-label="Previous matchup">‹</button> <button id="mnext" aria-label="Next matchup">›</button></div></div>
-  <div id="games" class="slides"></div>
   <div id="dots"></div>
+  <div id="games" class="slides"></div>
+  <h2 style="margin-top:16px">My week</h2><div id="myweek"></div>
 </section>
+<section id="chat" class="card" hidden><h2>League chat</h2><div id="msgs"></div>
+  <div class="row"><input id="msg" maxlength="500" placeholder="Message the league" style="flex:1"><button id="send" class="primary">Send</button></div></section>
 <section id="log" hidden><div class="card">
   <div class="row"><h2>Daily check-in</h2><select id="day"><option value="0">Today</option><option value="1">Yesterday</option></select></div>
   <div id="fields"></div>
@@ -205,14 +224,18 @@ function render() {
     return Math.round(10 * rest.reduce((t,p) => t + one(p.id), 0) / Math.max(1, rest.length)) / 10;
   };
   const left = $('games').scrollLeft;
+  const open = [...$('games').querySelectorAll('details')].map(d => d.open);
   const games = pairs(week).sort((x,y) => y.includes(me) - x.includes(me));
   $('games').innerHTML = games.map(([a,b],i) => `<div class="slide"><div class="count">Matchup ${i+1} of ${games.length}</div>
     <div class="head"><div>${name(a)}<div class="score">${score(a,week,b)}</div></div><strong>vs</strong><div>${name(b)}<div class="score">${score(b,week,a)}</div></div></div>
+    <div class="lead">${status(a,b)}</div>
     <div class="bar" role="img" aria-label="Share of points"><i style="width:${share(score(a,week,b), score(b,week,a))}%"></i></div>
-    <table class="box">${all.map(c => `<tr><td>${cell(a,b,c)}</td><td>${c[0]}</td><td>${cell(b,a,c)}</td></tr>`).join('')}
-    <tr><td>${score(a,week,b)}</td><td>Total</td><td>${score(b,week,a)}</td></tr></table></div>`).join('');
+    <details><summary>Score breakdown</summary><table class="box">${all.map(c => `<tr><td>${cell(a,b,c)}</td><td>${c[0]}</td><td>${cell(b,a,c)}</td></tr>`).join('')}
+    <tr><td>${score(a,week,b)}</td><td>Total</td><td>${score(b,week,a)}</td></tr></table></details></div>`).join('');
+  $('games').querySelectorAll('details').forEach((d,i) => d.open = !!open[i]);
   $('games').scrollLeft = left;
-  $('dots').innerHTML = games.map((g,i) => `<button data-i="${i}" aria-label="Matchup ${i+1}"></button>`).join('');
+  $('dots').innerHTML = games.map(([a,b],i) => `<button data-i="${i}">${short(a)} <b>${score(a,week,b)}</b><br>${short(b)} <b>${score(b,week,a)}</b></button>`).join('');
+  renderWeek(); renderChat();
   dot();
 
   const rec = players.map(p => ({id:p.id, w:0, l:0, t:0, pts:0}));
@@ -313,6 +336,30 @@ const medal = i => `<svg class="medal" viewBox="0 0 40 44" aria-hidden="true">
   <path d="M20 1 39 12v20L20 43 1 32V12z" fill="#13315c" stroke="#4b9cd3" stroke-width="2"/>
   <path d="${ICONS[i]}" transform="translate(8 10)" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
+const short = id => esc(players.find(p => p.id === id)?.name.split(' ')[0] ?? 'Average');
+function status(a,b) {
+  const x = score(a,week,b), y = score(b,week,a), live = week === now();
+  const gap = Math.round(10*Math.abs(x-y))/10, who = x > y ? a : b;
+  const lead = !gap ? 'Tied' : `${short(who)} ${live ? 'leads' : 'won'} by ${gap}`;
+  const left = 7 - (new Date().getDay()+6) % 7;
+  return live ? `${lead} · ${left > 1 ? left + ' days left' : 'final day'}` : lead;
+}
+function renderWeek() {
+  const monday = new Date(); monday.setDate(monday.getDate() - (monday.getDay()+6) % 7);
+  const today = ymd(new Date());
+  $('myweek').innerHTML = [...'MTWTFSS'].map((letter,i) => {
+    const d = new Date(monday); d.setDate(d.getDate()+i);
+    const key = ymd(d), log = days.find(x => x.uid === me && x.date === key);
+    return `<div>${letter}<button data-date="${key}" class="${log ? 'done' : ''} ${key === today ? 'today' : ''}" ${key > today ? 'disabled' : ''}>${log ? points(log) : '–'}</button></div>`;
+  }).join('');
+}
+let messages = [], lastMsg;
+function renderChat() {
+  $('msgs').innerHTML = messages.map(m => `<div class="msg ${m.uid === me ? 'me' : ''}"><small>${short(m.uid)} · ${esc(new Date(m.at).toLocaleString([], {weekday:'short', hour:'numeric', minute:'2-digit'}))}</small>${esc(m.text)}</div>`).join('') || '<p>No messages yet. Start the trash talk.</p>';
+  const newest = messages.at(-1)?.id;
+  if (newest !== lastMsg) { lastMsg = newest; $('msgs').scrollTop = $('msgs').scrollHeight; }
+}
+
 const dayKey = () => { const d = new Date(); d.setDate(d.getDate() - +$('day').value); return ymd(d); };
 const formCounts = () => Object.fromEntries(ITEMS.map(([id]) => [id, $(id).checked ? 1 : 0]));
 const preview = () => $('preview').textContent = `This day: ${points({counts: formCounts()})} points`;
@@ -334,11 +381,12 @@ document.querySelector('nav').onclick = e => {
     b.classList.toggle('on', b === e.target); $(b.dataset.tab).hidden = b !== e.target;
   }
   $('status').textContent = '';
+  if (e.target.dataset.tab === 'chat') $('msgs').scrollTop = $('msgs').scrollHeight;
 };
 $('games').onscroll = dot;
 $('mprev').onclick = () => $('games').scrollBy({left: -step(), behavior: 'smooth'});
 $('mnext').onclick = () => $('games').scrollBy({left: step(), behavior: 'smooth'});
-$('dots').onclick = e => { if (e.target.dataset.i) $('games').scrollTo({left: e.target.dataset.i * step(), behavior: 'smooth'}); };
+$('dots').onclick = e => { const t = e.target.closest('button'); if (t) $('games').scrollTo({left: t.dataset.i * step(), behavior: 'smooth'}); };
 $('prev').onclick = () => { $('games').scrollLeft = 0; week = Math.max(Math.min(now(), 0), week-1); render(); };
 $('next').onclick = () => { $('games').scrollLeft = 0; week = Math.min(WEEKS-1, week+1); render(); };
 const attempt = async (fn, ok) => {
@@ -365,6 +413,20 @@ $('sendfb').onclick = () => { const text = $('fb').value.trim();
     await F.addDoc(F.collection(db,'feedback'), {uid: me, name: auth.currentUser.displayName || '', text, sent: new Date().toLocaleString()});
     $('fb').value = '';
   }, 'Feedback sent. Thanks!'); };
+$('myweek').onclick = e => {
+  const date = e.target.dataset.date; if (!date) return;
+  const y = new Date(); y.setDate(y.getDate()-1);
+  if (date !== ymd(new Date()) && date !== ymd(y)) { $('status').textContent = 'You can only edit today or yesterday.'; return; }
+  $('day').value = date === ymd(y) ? '1' : '0'; fill(); document.querySelector('[data-tab=log]').click();
+};
+const send = async () => {
+  const text = $('msg').value.trim(); if (!text) return;
+  $('msg').value = '';
+  try { await F.addDoc(F.collection(db,'messages'), {uid: me, text, at: Date.now()}); }
+  catch { $('msg').value = text; $('status').textContent = 'Message not sent. Check the Firestore rules.'; }
+};
+$('send').onclick = send;
+$('msg').onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) send(); };
 $('signout').onclick = async () => { await U.signOut(auth); location.reload(); };
 let img, ox = 0, oy = 0, last;
 function draw() {
@@ -409,6 +471,9 @@ U.onAuthStateChanged(auth, async user => {
     const old = (await F.getDoc(F.doc(db,'players',me))).data();
     await put('players', me, {name: old?.name || user.displayName || 'Player', real: user.displayName || '', google: user.photoURL || ''});
     watch('players', d => players = d); watch('workouts', d => days = d);
+    F.onSnapshot(F.query(F.collection(db,'messages'), F.orderBy('at','desc'), F.limit(100)),
+      s => { messages = s.docs.map(d => ({id:d.id, ...d.data()})).reverse(); renderChat(); },
+      () => $('status').textContent = 'Chat needs the new Firestore rules.');
     watch('entries', d => entries = d); watch('votes', d => votes = d);
     $('app').hidden = false; document.querySelector('nav').hidden = false; $('signin').hidden = true; $('status').textContent = ''; refresh();
   } catch { fail(); }

@@ -52,6 +52,9 @@ table{width:100%;border-collapse:collapse}td,th{padding:.55rem .4rem;border-bott
 #drop.over{border-color:var(--blue);background:var(--tint)}
 #crop{width:240px;height:240px;border-radius:50%;border:3px solid var(--blue);cursor:grab;touch-action:none}
 #zoom{width:240px}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:12px}
+.badge{border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center;opacity:.45}
+.badge.got{opacity:1;background:var(--tint);border-color:var(--blue)}
 </style>
 </head>
 <body>
@@ -89,6 +92,7 @@ table{width:100%;border-collapse:collapse}td,th{padding:.55rem .4rem;border-bott
       <p><button id="savephoto" class="primary">Save photo</button> <button id="cancelphoto">Cancel</button></p></div>
     <div class="row"><input id="nick" maxlength="24" placeholder="Username"><button id="rename">Save username</button></div></div>
   <div class="card"><h2>My season</h2><table id="stats"></table></div>
+  <div class="card"><h2>Badges</h2><div id="badges" class="badges"></div></div>
   <button id="signout">Sign out</button>
 </section>
 </main>
@@ -195,6 +199,7 @@ function render() {
       ...ITEMS.filter(([id]) => id !== 'gym' && id !== 'cardio').map(([id,label]) => [label, `${season.filter(x => x.counts?.[id] === 1).length} days`])]
       .map(([a,b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join('');
   }
+  if (me_ && r) renderExtras();
   $('champ').textContent = cur >= WEEKS && rec.length ? `Season champion: ${players.find(p => p.id === rec[0].id).name} 🏆` : '';
   $('table').innerHTML = '<tr><th>Team</th><th>W-L-T</th><th>Points</th></tr>' +
     rec.map((r,i) => `<tr><td>${i+1}. ${name(r.id)}</td><td>${r.w}-${r.l}-${r.t}</td><td>${r.pts}</td></tr>`).join('');
@@ -214,6 +219,44 @@ function render() {
       : e.uid === me ? '<small>Your entry</small>'
       : !voting ? '<small>Voting not open yet</small>'
       : `<button data-vote="${esc(e.uid)}" class="${vote === e.uid ? 'primary' : ''}">${vote === e.uid ? 'Voted ✓' : 'Vote'}</button>`}</div>`).join('');
+}
+
+// Kept for the season recap, not shown on the site yet.
+function headToHead(uid) {
+  const vs = {};
+  for (let k = 0; k < Math.min(now(), WEEKS); k++) for (const [a,b] of pairs(k)) {
+    if (!b || (a !== uid && b !== uid)) continue;
+    const opp = a === uid ? b : a, x = total(uid,k), y = total(opp,k);
+    const h = vs[opp] ??= {w:0,l:0,t:0,pf:0,pa:0};
+    h[x > y ? 'w' : x < y ? 'l' : 't']++; h.pf += x; h.pa += y;
+  }
+  return vs;
+}
+
+function renderExtras() {
+  const done = Math.min(now(), WEEKS);
+  const mine = days.filter(d => d.uid === me && weekOf(d.date) >= 0 && weekOf(d.date) < WEEKS);
+  const count = id => mine.filter(d => d.counts?.[id] === 1).length;
+  let best = 0, run = 0, prev = 0;
+  for (const date of mine.map(d => d.date).sort()) {
+    const t = Date.parse(date);
+    run = t - prev === 864e5 ? run+1 : 1; prev = t; best = Math.max(best, run);
+  }
+  const weeks = Array.from({length: Math.max(0, done)}, (_,k) => k);
+  const list = [
+    ['👟 First step', 'Log one day', mine.length >= 1],
+    ['🔥 On fire', '7-day check-in streak', best >= 7],
+    ['⭐ Perfect day', 'All five activities, no penalties', mine.some(d => points(d) === 5)],
+    ['🏋️ Gym rat', '10 gym days', count('gym') >= 10],
+    ['🏃 Road runner', '10 cardio days', count('cardio') >= 10],
+    ['📚 Bookworm', '10 reading days', count('reading') >= 10],
+    ['🧼 Clean week', '7 days logged, no penalties', weeks.some(k => { const w = inWeek(me,k);
+      return w.length === 7 && w.every(d => !d.counts?.screen && !d.counts?.drinks); })],
+    ['🗳️ Crowd favorite', 'Win a weekly poll', weeks.some(k => bonus(me,k) === BONUS[0])],
+    ['🏆 First win', 'Win a matchup', Object.values(headToHead(me)).some(h => h.w) ||
+      weeks.some(k => pairs(k).some(([a,b]) => a === me && !b && total(me,k) > score(b,k,a)))]
+  ];
+  $('badges').innerHTML = list.map(([t,d,got]) => `<div class="badge ${got?'got':''}"><b>${t}</b><br><small>${d}</small></div>`).join('');
 }
 
 const dayKey = () => { const d = new Date(); d.setDate(d.getDate() - +$('day').value); return ymd(d); };

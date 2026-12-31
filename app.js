@@ -139,7 +139,7 @@ function renderWeek() {
   $('myweek').innerHTML = [...'MTWTFSS'].map((letter,i) => {
     const d = new Date(monday); d.setDate(d.getDate()+i);
     const key = ymd(d), log = days.find(x => x.uid === me && x.date === key);
-    return `<div>${letter}<button data-date="${key}" class="${log ? 'done' : ''} ${key === today ? 'today' : ''}" ${key > today ? 'disabled' : ''}>${log ? points(log) : '–'}</button></div>`;
+    return `<div>${letter}<button data-date="${key}" class="${log ? 'done' : ''} ${log && points(log) === 5 ? 'perfect' : ''} ${key === today ? 'today' : ''}" ${key > today ? 'disabled' : ''}>${log ? points(log) : '–'}</button></div>`;
   }).join('');
 }
 let messages = [], lastMsg;

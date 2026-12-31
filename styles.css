@@ -157,6 +157,34 @@ aside{min-width:0}
 
 .feedbox{max-height:460px;overflow-y:auto;overscroll-behavior:contain;border-bottom:3px solid var(--line)}
 
+/* tappable scores + the detail pop-up */
+.box td .peek{min-height:0;padding:0;background:none;border:0;border-radius:6px}
+.box td .peek b{border-bottom:2px dotted var(--accent);cursor:pointer}
+#detail{width:min(400px,calc(100% - 32px));max-height:75vh;padding:0;background:var(--card);color:var(--text);border:0;border-top:5px solid var(--accent);border-radius:14px;box-shadow:0 20px 60px #0007}
+#detail::backdrop{background:#0b162899;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+#detail>div{padding:14px 16px}
+#detail>div>.detailhead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#detailclose{min-width:40px;border:0;background:var(--tint)}
+#detailbody>p{margin:2px 0 8px;font-size:1.5rem;font-weight:800;font-style:italic;color:var(--accent-dark)}
+#detailbody>p.neg{color:#c0392b}
+#detailbody ul{margin:0;padding:0;list-style:none}
+#detailbody li{display:flex;flex-direction:column;padding:8px 0;border-top:1px solid var(--line);font-weight:700;overflow-wrap:anywhere}
+
+/* optional "what did you do?" boxes on Check-in */
+#notes label{display:flex;align-items:center;gap:10px;margin:8px 0 0}
+#notes span{flex:0 0 86px;font-size:.8rem;font-weight:800;text-transform:uppercase}
+#notes input{flex:1;min-width:0;font-size:16px}
+
+/* Sunday poll: pinned feed card + dot on the Leaderboard tab */
+#feed .card.pollcard{position:sticky;top:0;z-index:1;background:linear-gradient(150deg,var(--accent-dark),var(--deep) 80%);border-left-color:var(--accent-light);color:#fff}
+.pollcard small{display:block;color:var(--on-dark-muted);font-weight:700;text-transform:uppercase;letter-spacing:1px}
+.pollcard>b{font-size:1.25rem;font-style:italic;text-transform:uppercase}
+.pollcard p{margin:4px 0 10px}
+.pollcard button{background:#fff;border-color:#fff;color:var(--brand);text-transform:uppercase}
+nav button.due{position:relative}
+nav button.due::after{content:"";position:absolute;top:6px;left:calc(50% + 10px);width:10px;height:10px;border-radius:50%;background:#e5484d;box-shadow:0 0 0 2px #fff}
+@media(min-width:701px){nav button.due::after{left:auto;right:4px}}
+
 /* ---------- 6. Check-in (and switches) ---------- */
 .check{display:flex;gap:12px;align-items:center;min-height:52px;margin:0;padding:6px 12px;border-bottom:1px solid var(--line);cursor:pointer}
 .check:has(:checked){box-shadow:inset 4px 0 0 var(--accent)}

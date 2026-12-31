@@ -127,11 +127,26 @@ const medal = i => `<svg class="medal" viewBox="0 0 40 44" aria-hidden="true">
   <path d="${ICONS[i]}" transform="translate(8 10)" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
 const short = id => esc(players.find(p => p.id === id)?.name.split(' ')[0] ?? 'Average');
+// Tap a score to see the days (and notes) behind it
+function showDetail(uid,item) {
+  const [,label,p] = ITEMS.find(x => x[0] === item), title = TILES[item]?.[1] ?? label;
+  const hits = inWeek(uid,week).filter(w => w.counts?.[item] === 1).sort((a,b) => a.date.localeCompare(b.date));
+  const nice = date => { const [y,m,d] = date.split('-').map(Number);
+    return new Date(y,m-1,d).toLocaleDateString([], {weekday:'long', month:'short', day:'numeric'}); };
+  $('detailtitle').textContent = `${players.find(x => x.id === uid)?.name ?? 'Player'} · ${title}`;
+  $('detailbody').innerHTML = `<p class="${p < 0 ? 'neg' : ''}">${p > 0 ? '+' : ''}${p * hits.length} this week</p><ul>${hits.map(w =>
+    `<li><small>${esc(nice(w.date))}</small>${p > 0 ? esc(w.notes?.[item] || 'No details added') : esc(label)}</li>`).join('')}</ul>`;
+  $('detail').showModal();
+}
+$('games').addEventListener('click', e => { const t = e.target.closest('.peek'); if (t) showDetail(t.dataset.u, t.dataset.c); });
+$('detail').onclick = e => { if (e.target === $('detail') || e.target.closest('#detailclose')) $('detail').close(); };
+
 // Category-by-category table under each matchup
 function boxScore(a,b,all,cell) {
-  const num = (v,w) => `<td><b class="${v < 0 ? 'neg' : v > w && v > 0 ? 'up' : ''}">${v}</b></td>`;
+  const num = (v,w,uid,item) => { const pill = `<b class="${v < 0 ? 'neg' : v > w && v > 0 ? 'up' : ''}">${v}</b>`;
+    return `<td>${uid && item && v ? `<button class="peek" data-u="${uid}" data-c="${item}" aria-label="${v} points, show details">${pill}</button>` : pill}</td>`; };
   const row = (c,i) => { const x = cell(a,b,c), y = cell(b,a,c), [icon,title] = TILES[ITEMS[i]?.[0]] ?? [ICONS[7], c[0]];
-    return `<tr>${num(x,y)}<th scope="row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icon}"/></svg>${title}</th>${num(y,x)}</tr>`; };
+    return `<tr>${num(x,y,a,ITEMS[i]?.[0])}<th scope="row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icon}"/></svg>${title}</th>${num(y,x,b,ITEMS[i]?.[0])}</tr>`; };
   const extra = ITEMS.filter(x => x[2] > 0).length; // first penalty row
   return `<table class="box"><tr class="names"><td>${short(a)}</td><th>Category</th><td>${short(b)}</td></tr>
     ${all.slice(0,extra).map(row).join('')}
@@ -160,6 +175,19 @@ function renderChat() {
   if (newest !== lastMsg) { lastMsg = newest; $('msgs').scrollTop = $('msgs').scrollHeight; }
 }
 
+// Sunday only: where the poll stands for me. `due` means I still have something to do.
+function pollStatus() {
+  const cur = now();
+  if (new Date().getDay() !== 0 || cur >= WEEKS) return null;
+  const list = entries.filter(e => e.week === cur), mine = list.some(e => e.uid === me);
+  if (!votingOpen()) return {due: !mine, title: 'The weekly poll is open',
+    text: mine ? 'Your achievement is in. Voting opens at 3 pm, or once everyone has submitted.' : 'Submit your proudest achievement by 3 pm.',
+    button: mine ? 'View entries' : 'Submit yours'};
+  const voted = votes.some(v => v.week === cur && v.uid === me), others = list.some(e => e.uid !== me);
+  return {due: !voted && others, title: 'Poll voting is open',
+    text: voted ? 'Your vote is in. You can change it until midnight.' : others ? 'Vote for your favorite before midnight.' : 'No entries to vote on this week.',
+    button: voted || !others ? 'View entries' : 'Vote now'};
+}
 function renderFeed() {
   const who = (id,when) => { const p = players.find(p => p.id === id);
     return `<div class="who">${p ? avatar(p) : ''}<div><b>${short(id)}</b><br><small>${esc(when)}</small></div></div>`; };
@@ -179,13 +207,18 @@ function renderFeed() {
     for (const [a,b] of pairs(k)) items.push({date, id:`m_${k}_${a}`, body: () =>
       `<small>Week ${k+1} final</small><div class="head"><div>${short(a)}<div class="score">${score(a,k,b)}</div></div><span>vs</span><div>${short(b)}<div class="score">${score(b,k,a)}</div></div></div>`});
   }
-  $('feed').innerHTML = items.sort((a,b) => b.date.localeCompare(a.date)).slice(0,25).map(i => {
-    return `<div class="card">${i.body()}</div>`;
-  }).join('') || '<div class="card">No activity yet. Check in to start the feed.</div>';
+  const poll = pollStatus();
+  document.querySelector('nav [data-tab=league]').classList.toggle('due', !!poll?.due);
+  const pinned = poll ? `<div class="card pollcard"><small>Today only</small><b>${poll.title}</b><p>${poll.text}</p><button id="gopoll">${poll.button}</button></div>` : '';
+  const posts = items.sort((a,b) => b.date.localeCompare(a.date)).slice(0,25).map(i => `<div class="card">${i.body()}</div>`).join('');
+  $('feed').innerHTML = pinned + (posts || '<div class="card">No activity yet. Check in to start the feed.</div>');
 }
 
 const dayKey = () => { const d = new Date(); d.setDate(d.getDate() - +$('day').value); return ymd(d); };
 const formCounts = () => Object.fromEntries(ITEMS.map(([id]) => [id, $(id).checked ? 1 : 0]));
+// only keep a note for an activity that is checked
+const formNotes = () => Object.fromEntries(ITEMS.filter(([id,,p]) => p > 0 && $(id).checked)
+  .map(([id]) => [id, $('note-' + id).value.trim()]).filter(([,text]) => text));
 let wasPerfect = false;
 function preview(tapped) {
   const counts = formCounts(), total = points({counts}), perfect = total === 5;
@@ -194,6 +227,7 @@ function preview(tapped) {
     $('preview').textContent = total;
     $('preview').classList.remove('pop'); void $('preview').offsetWidth; $('preview').classList.add('pop');
   }
+  for (const [id] of goals) { const row = document.querySelector(`[data-note=${id}]`); row.hidden = !counts[id]; }
   $('segs').innerHTML = goals.map((_,i) => `<i class="${i < done ? 'on' : ''}"></i>`).join('');
   $('cheer').textContent = perfect ? 'Perfect day!' : done === goals.length ? 'All five done, minus penalties'
     : `${goals.length - done} to go for a perfect day`;
@@ -227,6 +261,7 @@ function renderStreak() {
 function fill() {
   const w = days.find(x => x.uid === me && x.date === dayKey());
   for (const [id] of ITEMS) $(id).checked = w?.counts?.[id] === 1;
+  for (const [id,,p] of ITEMS) if (p > 0) $('note-' + id).value = w?.notes?.[id] ?? '';
   dirty = false; preview();
 }
 const theme = dark => { document.documentElement.dataset.theme = dark ? 'dark' : ''; $('dark').checked = dark; };
@@ -243,9 +278,12 @@ const TILES = {
 };
 const tile = ([id,label,p]) => { const [icon,title,detail] = TILES[id] ?? ['', label, ''];
   return `<label class="tile ${id}"><input type="checkbox" id="${id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icon}"/></svg><span>${title}</span><small>${detail}</small><b>${p > 0 ? '+' : ''}${p}</b></label>`; };
+const HINTS = {gym:'What did you train? e.g. chest day', cardio:'e.g. 3 mile run, swim', quiet:'e.g. journaling', reading:'What did you read?', hobby:'e.g. played guitar'};
 $('fields').innerHTML = `<div class="tiles">${ITEMS.filter(x => x[2] > 0).map(tile).join('')}</div>
+  <div id="notes">${ITEMS.filter(x => x[2] > 0).map(([id,label]) => `<label data-note="${id}" hidden><span>${TILES[id]?.[1] ?? label}</span><input type="text" id="note-${id}" maxlength="60" placeholder="${HINTS[id] ?? 'What did you do?'}"></label>`).join('')}</div>
   <div class="flagbox"><h3>Penalty box</h3><div class="tiles">${ITEMS.filter(x => x[2] < 0).map(tile).join('')}</div></div>`;
-$('fields').onchange = () => { dirty = true; preview(true); };
+$('fields').onchange = e => { dirty = true; if (e.target.type === 'checkbox') preview(true); };
+$('fields').oninput = () => { dirty = true; };
 $('day').onchange = fill;
 document.querySelector('nav').onclick = e => {
   if (!e.target.dataset.tab) return;
@@ -262,7 +300,7 @@ const attempt = async (fn, ok) => {
   try { await fn(); $('status').textContent = ok; }
   catch { $('status').textContent = 'Not saved. Check your connection and Firestore rules.'; }
 };
-$('save').onclick = () => attempt(async () => { await put('workouts', `${me}_${dayKey()}`, {uid: me, date: dayKey(), counts: formCounts()}); dirty = false; }, 'Day saved.');
+$('save').onclick = () => attempt(async () => { await put('workouts', `${me}_${dayKey()}`, {uid: me, date: dayKey(), counts: formCounts(), notes: formNotes()}); dirty = false; }, 'Day saved.');
 $('submit').onclick = () => { const text = $('ach').value.trim();
   if (text && new Date().getDay() === 0 && !votingOpen()) attempt(() => put('entries', `${now()}_${me}`, {uid: me, week: now(), text}), 'Submitted.'); };
 $('ballot').onclick = e => { const choice = e.target.dataset.vote;
@@ -304,6 +342,8 @@ $('chatopen').onclick = () => chatBox(true);
 $('chatclose').onclick = () => chatBox(false);
 document.addEventListener('keydown', e => { if (e.key === 'Escape') chatBox(false); });
 $('msg').onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) send(); };
+$('feed').addEventListener('click', e => { if (e.target.id !== 'gopoll') return;
+  document.querySelector('nav [data-tab=league]').click(); document.querySelector('.seg [data-view=poll]').click(); scrollTo(0,0); });
 document.querySelector('.seg').onclick = e => {
   if (!e.target.dataset.view) return;
   for (const b of document.querySelectorAll('.seg button')) {

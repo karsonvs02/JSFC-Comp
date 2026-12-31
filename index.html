@@ -31,8 +31,13 @@
 </section>
 <section id="log" hidden><div class="card">
   <div class="row"><h2>Daily check-in</h2><select id="day"><option value="0">Today</option><option value="1">Yesterday</option></select></div>
+  <div id="hero">
+    <div id="confetti" aria-hidden="true"></div>
+    <small>Points this day</small><b id="preview" aria-live="polite">0</b>
+    <div id="segs" aria-hidden="true"></div><p id="cheer"></p>
+  </div>
+  <div id="streak"></div>
   <div id="fields"></div>
-  <p id="preview"></p>
   <button id="save" class="primary">Save check-in</button>
 </div></section>
 <section id="league" hidden>

@@ -34,8 +34,7 @@ function render() {
   $('games').innerHTML = games.map(([a,b],i) => `<div class="slide"><div class="head"><div>${name(a)}<div class="score">${score(a,week,b)}</div></div><strong>vs</strong><div>${name(b)}<div class="score">${score(b,week,a)}</div></div></div>
     <div class="lead">${status()}</div>
     <div class="bar" role="img" aria-label="Share of points"><i style="width:${share(score(a,week,b), score(b,week,a))}%"></i></div>
-    <table class="box">${all.map(c => `<tr><td class="${cell(a,b,c) > cell(b,a,c) ? 'up' : ''}">${cell(a,b,c)}</td><td><span>${c[0].split(' (')[0].replace('Over 3 hours of screen time','Screen time').replace('More than 3 alcoholic drinks','Drinks')}</span></td><td class="${cell(b,a,c) > cell(a,b,c) ? 'up' : ''}">${cell(b,a,c)}</td></tr>`).join('')}
-    <tr><td>${score(a,week,b)}</td><td><span>Total</span></td><td>${score(b,week,a)}</td></tr></table></div>`).join('');
+    ${boxScore(a,b,all,cell)}</div>`).join('');
   $('games').scrollLeft = left;
   $('dots').innerHTML = games.map(([a,b],i) => `<button data-i="${i}">${short(a)} <b>${score(a,week,b)}</b><br>${short(b)} <b>${score(b,week,a)}</b></button>`).join('');
   renderWeek(); renderChat(); renderFeed();
@@ -128,6 +127,18 @@ const medal = i => `<svg class="medal" viewBox="0 0 40 44" aria-hidden="true">
   <path d="${ICONS[i]}" transform="translate(8 10)" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
 const short = id => esc(players.find(p => p.id === id)?.name.split(' ')[0] ?? 'Average');
+// Category-by-category table under each matchup
+function boxScore(a,b,all,cell) {
+  const num = (v,w) => `<td><b class="${v < 0 ? 'neg' : v > w && v > 0 ? 'up' : ''}">${v}</b></td>`;
+  const row = (c,i) => { const x = cell(a,b,c), y = cell(b,a,c), [icon,title] = TILES[ITEMS[i]?.[0]] ?? [ICONS[7], c[0]];
+    return `<tr>${num(x,y)}<th scope="row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icon}"/></svg>${title}</th>${num(y,x)}</tr>`; };
+  const extra = ITEMS.filter(x => x[2] > 0).length; // first penalty row
+  return `<table class="box"><tr class="names"><td>${short(a)}</td><th>Category</th><td>${short(b)}</td></tr>
+    ${all.slice(0,extra).map(row).join('')}
+    <tr class="group"><th colspan="3">Penalties and bonus</th></tr>
+    ${all.slice(extra).map((c,i) => row(c,i+extra)).join('')}
+    <tr class="sum"><td>${score(a,week,b)}</td><th scope="row">Total</th><td>${score(b,week,a)}</td></tr></table>`;
+}
 function status() {
   if (week !== now()) return 'Final';
   const left = 7 - (new Date().getDay()+6) % 7;

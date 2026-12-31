@@ -175,7 +175,44 @@ function renderFeed() {
 
 const dayKey = () => { const d = new Date(); d.setDate(d.getDate() - +$('day').value); return ymd(d); };
 const formCounts = () => Object.fromEntries(ITEMS.map(([id]) => [id, $(id).checked ? 1 : 0]));
-const preview = () => $('preview').textContent = `This day: ${points({counts: formCounts()})} points`;
+let wasPerfect = false;
+function preview(tapped) {
+  const counts = formCounts(), total = points({counts}), perfect = total === 5;
+  const goals = ITEMS.filter(x => x[2] > 0), done = goals.filter(([id]) => counts[id]).length;
+  if ($('preview').textContent !== String(total)) {
+    $('preview').textContent = total;
+    $('preview').classList.remove('pop'); void $('preview').offsetWidth; $('preview').classList.add('pop');
+  }
+  $('segs').innerHTML = goals.map((_,i) => `<i class="${i < done ? 'on' : ''}"></i>`).join('');
+  $('cheer').textContent = perfect ? 'Perfect day!' : done === goals.length ? 'All five done, minus penalties'
+    : `${goals.length - done} to go for a perfect day`;
+  $('hero').classList.toggle('gold', perfect);
+  if (tapped && perfect && !wasPerfect) confetti();
+  wasPerfect = perfect;
+  renderStreak();
+}
+function confetti() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const colors = ['#fff','#4b9cd3','#23528a','#94a5bc'];
+  $('confetti').innerHTML = Array.from({length: 40}, (_,i) =>
+    `<i style="left:${Math.random()*100}%;background:${colors[i%4]};animation-delay:${Math.random()*.4}s;--spin:${Math.random()*720-360}deg"></i>`).join('');
+  setTimeout(() => $('confetti').innerHTML = '', 2200);
+}
+function renderStreak() {
+  const y = new Date(); y.setDate(y.getDate()-1);
+  const run = streakTo(me, ymd(new Date())) || streakTo(me, ymd(y));
+  // closest badge not yet earned; only season days count
+  const mine = days.filter(x => x.uid === me && weekOf(x.date) >= 0 && weekOf(x.date) < WEEKS);
+  const count = id => mine.filter(x => x.counts?.[id] === 1).length;
+  const best = Math.max(0, ...mine.map(x => streakTo(me, x.date)));
+  const next = [['On fire', best, 7, 'day streak'], ['Gym rat', count('gym'), 10, 'gym days'],
+    ['Road runner', count('cardio'), 10, 'cardio days'], ['Bookworm', count('reading'), 10, 'reading days']]
+    .filter(([,have,need]) => have < need).sort((a,b) => b[1]/b[2] - a[1]/a[2])[0];
+  const note = now() < 0 ? '<span>Badge progress starts with week 1</span>'
+    : next ? `<span>Next badge: <b>${next[0]}</b> · ${next[1]}/${next[2]} ${next[3]}</span><progress value="${next[1]}" max="${next[2]}"></progress>`
+    : '<span>All streak and activity badges earned</span>';
+  $('streak').innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[1]}"/></svg><div class="run"><b>${run}</b><small>day streak</small></div><div class="next">${note}</div>`;
+}
 function fill() {
   const w = days.find(x => x.uid === me && x.date === dayKey());
   for (const [id] of ITEMS) $(id).checked = w?.counts?.[id] === 1;
@@ -184,8 +221,20 @@ function fill() {
 const theme = dark => { document.documentElement.dataset.theme = dark ? 'dark' : ''; $('dark').checked = dark; };
 try { theme(localStorage.getItem('dark') === '1'); } catch {}
 $('dark').onchange = () => { theme($('dark').checked); try { localStorage.setItem('dark', $('dark').checked ? '1' : '0'); } catch {} };
-$('fields').innerHTML = ITEMS.map(([id,label,p]) => `<label class="check"><input type="checkbox" id="${id}">${label}<b>${p > 0 ? '+' : ''}${p}</b></label>`).join('');
-$('fields').onchange = () => { dirty = true; preview(); };
+// Check-in tiles: [icon path, short title, detail]
+const TILES = {
+  gym: [ICONS[3], 'Gym', '30+ min'], cardio: [ICONS[4], 'Cardio', '30+ min'],
+  quiet: ['M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z', 'Quiet time', '30+ min'],
+  reading: [ICONS[5], 'Reading', '30+ min'],
+  hobby: ['M12 3l2.7 5.6 6.1.8-4.5 4.2 1.2 6-5.5-3-5.5 3 1.2-6L3.2 9.4l6.1-.8z', 'Hobby', '15+ min'],
+  screen: ['M7 2h10v20H7zM11 18h2', 'Screen time', 'Over 3 hours'],
+  drinks: ['M4 4h16l-8 9zM12 13v7M8 20h8', 'Drinks', 'More than 3']
+};
+const tile = ([id,label,p]) => { const [icon,title,detail] = TILES[id] ?? ['', label, ''];
+  return `<label class="tile ${id}"><input type="checkbox" id="${id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icon}"/></svg><span>${title}</span><small>${detail}</small><b>${p > 0 ? '+' : ''}${p}</b></label>`; };
+$('fields').innerHTML = `<div class="tiles">${ITEMS.filter(x => x[2] > 0).map(tile).join('')}</div>
+  <div class="flagbox"><h3>Penalty box</h3><div class="tiles">${ITEMS.filter(x => x[2] < 0).map(tile).join('')}</div></div>`;
+$('fields').onchange = () => { dirty = true; preview(true); };
 $('day').onchange = fill;
 document.querySelector('nav').onclick = e => {
   if (!e.target.dataset.tab) return;

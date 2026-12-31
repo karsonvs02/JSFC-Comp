@@ -142,6 +142,48 @@ aside{min-width:0}
 .check input.switch:checked::after{transform:translateX(20px)}
 #save,#submit{width:100%}
 
+#hero{position:relative;overflow:hidden;margin:12px 0 8px;padding:14px 16px 12px;border-radius:10px;background:linear-gradient(150deg,var(--accent-dark),var(--deep) 75%);color:#fff;text-align:center;transition:background .3s}
+#hero small{color:var(--on-dark-muted);text-transform:uppercase;font-weight:700;letter-spacing:1px}
+#preview{display:block;font-size:5rem;font-style:italic;font-weight:800;line-height:1;text-shadow:3px 3px 0 #0005}
+#preview.pop{animation:pop .3s}
+@keyframes pop{40%{transform:scale(1.18)}}
+#segs{display:flex;gap:6px;max-width:320px;margin:8px auto 0}
+#segs i{flex:1;height:10px;background:#ffffff33;transform:skewX(-22deg);transition:background .2s}
+#segs i.on{background:#fff}
+#cheer{margin:8px 0 0;font-weight:700;text-transform:uppercase;font-size:.8rem}
+#hero.gold{background:linear-gradient(150deg,#ffe58a,#f2b705 55%,#c98d00);color:#4a3200}
+#hero.gold small{color:#4a3200}
+#hero.gold #preview{text-shadow:3px 3px 0 #fff8}
+#hero.gold #segs i.on{background:#4a3200}
+#confetti i{position:absolute;top:-12px;width:8px;height:14px;animation:fall 1.5s ease-in forwards}
+@keyframes fall{to{transform:translateY(230px) rotate(var(--spin));opacity:0}}
+#streak{display:flex;gap:10px;align-items:center;padding:10px 12px;margin-bottom:12px;background:var(--tint);border-left:4px solid var(--accent)}
+#streak svg{width:30px;height:30px;fill:none;stroke:var(--accent-dark);stroke-width:2;stroke-linejoin:round}
+#streak .run{display:flex;flex-direction:column;line-height:1.1;text-align:center}
+#streak .run b{font-size:1.6rem;font-style:italic}
+#streak .next{flex:1;font-size:.85rem;text-align:right}
+#streak progress{width:100%;height:8px}
+#log .tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#log .tiles .tile:last-child:nth-child(odd){grid-column:1/-1}
+.tile{--c:#2b79b5;position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;margin:0;padding:14px 8px 10px;background:var(--card);border:2px solid var(--line);border-radius:10px;cursor:pointer;text-align:center;transition:background .15s,transform .1s}
+.tile:active{transform:scale(.96)}
+.tile.cardio{--c:#23528a}.tile.quiet{--c:#4b9cd3}.tile.reading{--c:#56759a}.tile.hobby{--c:#2f86ab}
+.tile.screen,.tile.drinks{--c:#b83a3a}
+.tile input{position:absolute;opacity:0;width:1px;height:1px}
+.tile:has(:focus-visible){outline:3px solid var(--accent);outline-offset:2px}
+.tile svg{width:34px;height:34px;fill:none;stroke:var(--c);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tile span{font-weight:800;font-style:italic;text-transform:uppercase}
+.tile>b{position:absolute;top:6px;right:8px;font-size:.75rem;color:var(--muted)}
+.tile:has(:checked){background:var(--c);border-color:var(--c);color:#fff}
+.tile:has(:checked) svg{stroke:#fff}
+.tile:has(:checked) small,.tile:has(:checked)>b{color:#fff}
+.flagbox{margin:14px 0;padding:10px;border:2px solid #b83a3a;border-radius:10px;background:repeating-linear-gradient(135deg,#b83a3a14 0 10px,transparent 10px 20px)}
+.flagbox h3{margin:0 0 8px;font-size:.8rem;text-transform:uppercase;letter-spacing:1px;color:#b83a3a}
+.flagbox svg{stroke:#b83a3a}
+:root[data-theme=dark] .flagbox h3,:root[data-theme=dark] .flagbox .tile:not(:has(:checked)) svg,:root[data-theme=dark] .tile:not(:has(:checked)) svg{stroke:#8cc4ee}
+:root[data-theme=dark] .flagbox h3{color:#ff9a9a}
+:root[data-theme=dark] .flagbox .tile:not(:has(:checked)) svg{stroke:#ff9a9a}
+
 /* ---------- 7. Leaderboard ---------- */
 .seg{display:flex;gap:8px;margin-bottom:12px}
 .seg button{flex:1;border-radius:3px;text-transform:uppercase}
@@ -201,7 +243,9 @@ aside{min-width:0}
   .box td{padding:10px}
   .box td span{min-width:240px;font-size:.85rem}
   #log{max-width:960px;margin:auto}
-  #fields{display:grid;grid-template-columns:1fr 1fr;column-gap:20px}
+  #log .tiles{grid-template-columns:repeat(5,1fr)}
+  #log .tiles .tile:last-child:nth-child(odd){grid-column:auto}
+  #log .flagbox .tiles{grid-template-columns:1fr 1fr}
   #league .seg{display:none}
   #league:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
   #league>#standings,#league>#poll{display:block!important;min-width:0}

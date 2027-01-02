@@ -13,12 +13,19 @@ export const ymd = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,
 export const weekOf = s => { const [y,m,d] = s.split('-').map(Number);
   return Math.floor(Math.round((new Date(y,m-1,d) - start) / 864e5) / 7); };
 export const now = () => weekOf(ymd(new Date()));
+// The poll runs on Eastern time, whatever zone a phone is in
+export function etNow() {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', {timeZone:'America/New_York', hourCycle:'h23',
+    year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit'}).formatToParts(new Date()).map(x => [x.type, x.value]));
+  return new Date(+p.year, p.month - 1, +p.day, +p.hour, +p.minute);
+}
+export const pollWeek = () => weekOf(ymd(etNow()));
 export const points = w => ITEMS.reduce((t,[id,,p]) => t + (w.counts?.[id] === 1 ? p : 0), 0);
 export const inWeek = (id,k) => days.filter(w => w.uid === id && weekOf(w.date) === k);
 export const tally = (uid,k) => votes.filter(v => v.week === k && v.choice === uid).length;
 export function bonus(uid,k) { // counts once the week is over; ties share the higher prize
   const n = tally(uid,k);
-  if (k >= now() || !n || !entries.some(e => e.week === k && e.uid === uid)) return 0;
+  if (k >= pollWeek() || !n || !entries.some(e => e.week === k && e.uid === uid)) return 0;
   return BONUS[entries.filter(e => e.week === k && tally(e.uid,k) > n).length] ?? 0;
 }
 export const total = (id,k) => inWeek(id,k).reduce((t,w) => t + points(w), bonus(id,k));

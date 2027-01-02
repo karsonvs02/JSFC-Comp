@@ -9,7 +9,7 @@ export const config = {
   measurementId: "G-H1LPNP6NXW"
 };
 export const start = new Date(2027, 0, 4); // first Monday of the season
-export const WEEKS = 4, BONUS = [5,3,1];
+export const WEEKS = 12, BONUS = [3,2,1];
 export const ITEMS = [ // [id, label, points]
   ['gym','Gym (30+ min)',1],['cardio','Cardio (30+ min)',1],['quiet','Quiet time (30+ min)',1],
   ['reading','Reading (30+ min)',1],['hobby','Hobby (15+ min)',1],

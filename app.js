@@ -1,5 +1,6 @@
 // Sign-in, saving data and drawing the screens.
-import {config, start, WEEKS, BONUS, ITEMS, DEADLINE} from './config.js';
+import {config, start, WEEKS, BONUS, ITEMS, DEADLINE, VAPID} from './config.js';
+import {setupReminders} from './notify.js';
 import {players, days, entries, votes, setData, ymd, weekOf, now, points, inWeek, tally, bonus,
   total, score, pairs, headToHead, streakTo, dayBadges, etNow, pollWeek} from './scoring.js';
 
@@ -403,6 +404,7 @@ U.onAuthStateChanged(auth, async user => {
   try {
     const old = (await F.getDoc(F.doc(db,'players',me))).data();
     await put('players', me, {name: old?.name || user.displayName || 'Player', real: user.displayName || '', google: user.photoURL || ''});
+    setupReminders({app, db, F, user, v, vapid: VAPID});
     watch('players', d => setData('players', d)); watch('workouts', d => setData('days', d));
     F.onSnapshot(F.query(F.collection(db,'messages'), F.orderBy('at','desc'), F.limit(100)),
       s => { messages = s.docs.map(d => ({id:d.id, ...d.data()})).reverse(); renderChat(); },

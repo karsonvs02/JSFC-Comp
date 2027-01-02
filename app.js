@@ -1,7 +1,7 @@
 // Sign-in, saving data and drawing the screens.
 import {config, start, WEEKS, BONUS, ITEMS, DEADLINE} from './config.js';
 import {players, days, entries, votes, setData, ymd, weekOf, now, points, inWeek, tally, bonus,
-  total, score, pairs, headToHead, streakTo, dayBadges} from './scoring.js';
+  total, score, pairs, headToHead, streakTo, dayBadges, etNow, pollWeek} from './scoring.js';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
@@ -10,8 +10,8 @@ let week = Math.min(now(), WEEKS-1);
 
 const avatar = p => { const src = p.photo || p.google;
   return src ? `<img class="av" alt="" referrerpolicy="no-referrer" src="${esc(src)}">` : ''; };
-const votingOpen = () => new Date().getDay() === 0 && (new Date().getHours() >= DEADLINE ||
-  (players.length > 0 && players.every(p => entries.some(e => e.week === now() && e.uid === p.id))));
+const votingOpen = () => etNow().getDay() === 0 && (etNow().getHours() >= DEADLINE ||
+  (players.length > 0 && players.every(p => entries.some(e => e.week === pollWeek() && e.uid === p.id))));
 const share = (x,y) => { const a = Math.max(0,x), b = Math.max(0,y); return a+b ? Math.round(100*a/(a+b)) : 50; };
 const name = id => { const p = players.find(p => p.id === id);
   return p ? `${avatar(p) || `<span class="ph">${esc(p.name[0] ?? '?')}</span>`}<br>${esc(p.name)}<br><small>${esc(p.real ?? '')}</small>` : 'League average'; };
@@ -67,13 +67,13 @@ function render() {
   $('table').innerHTML = '<tr><th>Team</th><th>W-L-T</th><th>Points</th></tr>' +
     rec.map((r,i) => `<tr><td>${i+1}. ${name(r.id)}</td><td>${r.w}-${r.l}-${r.t}</td><td>${r.pts}</td></tr>`).join('');
 
-  const sunday = new Date().getDay() === 0 && cur < WEEKS;
+  const wk = pollWeek(), sunday = etNow().getDay() === 0 && wk < WEEKS;
   const voting = sunday && votingOpen();
   $('pollform').hidden = !sunday || voting;
-  const mine = entries.find(e => e.week === cur && e.uid === me);
+  const mine = entries.find(e => e.week === wk && e.uid === me);
   if (mine && document.activeElement !== $('ach') && !$('ach').value) $('ach').value = mine.text;
-  $('pollnote').textContent = sunday ? (voting ? 'Entries are locked. Vote before midnight: 1st +5, 2nd +3, 3rd +1.' : 'Submit by 3 pm. Voting opens then, or as soon as everyone has submitted.') : 'Opens Sunday. Last week’s results are below.';
-  const shown = sunday ? cur : Math.min(cur-1, WEEKS-1);
+  $('pollnote').textContent = sunday ? (voting ? 'Entries are locked. Vote before midnight Eastern: 1st +5, 2nd +3, 3rd +1.' : 'Submit by 3 pm Eastern. Voting opens then, or as soon as everyone has submitted.') : 'Opens Sunday. Last week’s results are below.';
+  const shown = sunday ? wk : Math.min(wk-1, WEEKS-1);
   const vote = votes.find(v => v.week === shown && v.uid === me)?.choice;
   $('ballot').innerHTML = entries.filter(e => e.week === shown)
     .sort((a,b) => sunday ? 0 : tally(b.uid,shown) - tally(a.uid,shown))
@@ -169,7 +169,17 @@ function renderWeek() {
   }).join('');
 }
 let messages = [], lastMsg;
+// newest message time this device has seen
+let seen = 0; try { seen = +localStorage.getItem('chatSeen') || 0; } catch {}
+function markUnread() {
+  if ($('chat').classList.contains('open') && messages.length) {
+    seen = messages.at(-1).at; try { localStorage.setItem('chatSeen', seen); } catch {}
+  }
+  const unread = messages.some(m => m.uid !== me && m.at > seen);
+  for (const id of ['chatnav','chatopen']) $(id).classList.toggle('due', unread);
+}
 function renderChat() {
+  markUnread();
   $('msgs').innerHTML = messages.map(m => `<div class="msg ${m.uid === me ? 'me' : ''}"><small>${short(m.uid)} · ${esc(new Date(m.at).toLocaleString([], {weekday:'short', hour:'numeric', minute:'2-digit'}))}</small>${esc(m.text)}</div>`).join('') || '<p>No messages yet. Start the trash talk.</p>';
   const newest = messages.at(-1)?.id;
   if (newest !== lastMsg) { lastMsg = newest; $('msgs').scrollTop = $('msgs').scrollHeight; }
@@ -177,11 +187,11 @@ function renderChat() {
 
 // Sunday only: where the poll stands for me. `due` means I still have something to do.
 function pollStatus() {
-  const cur = now();
-  if (new Date().getDay() !== 0 || cur >= WEEKS) return null;
+  const cur = pollWeek();
+  if (etNow().getDay() !== 0 || cur >= WEEKS) return null;
   const list = entries.filter(e => e.week === cur), mine = list.some(e => e.uid === me);
   if (!votingOpen()) return {due: !mine, title: 'The weekly poll is open',
-    text: mine ? 'Your achievement is in. Voting opens at 3 pm, or once everyone has submitted.' : 'Submit your proudest achievement by 3 pm.',
+    text: mine ? 'Your achievement is in. Voting opens at 3 pm Eastern, or once everyone has submitted.' : 'Submit your proudest achievement by 3 pm Eastern.',
     button: mine ? 'View entries' : 'Submit yours'};
   const voted = votes.some(v => v.week === cur && v.uid === me), others = list.some(e => e.uid !== me);
   return {due: !voted && others, title: 'Poll voting is open',
@@ -287,7 +297,7 @@ $('fields').oninput = () => { dirty = true; };
 $('day').onchange = fill;
 document.querySelector('nav').onclick = e => {
   if (!e.target.dataset.tab) return;
-  for (const b of document.querySelectorAll('nav button')) {
+  for (const b of document.querySelectorAll('nav button[data-tab]')) {
     b.classList.toggle('on', b === e.target); $(b.dataset.tab).hidden = b !== e.target;
   }
   $('status').textContent = '';
@@ -302,9 +312,9 @@ const attempt = async (fn, ok) => {
 };
 $('save').onclick = () => attempt(async () => { await put('workouts', `${me}_${dayKey()}`, {uid: me, date: dayKey(), counts: formCounts(), notes: formNotes()}); dirty = false; }, 'Day saved.');
 $('submit').onclick = () => { const text = $('ach').value.trim();
-  if (text && new Date().getDay() === 0 && !votingOpen()) attempt(() => put('entries', `${now()}_${me}`, {uid: me, week: now(), text}), 'Submitted.'); };
+  if (text && etNow().getDay() === 0 && !votingOpen()) attempt(() => put('entries', `${pollWeek()}_${me}`, {uid: me, week: pollWeek(), text}), 'Submitted.'); };
 $('ballot').onclick = e => { const choice = e.target.dataset.vote;
-  if (choice && votingOpen()) attempt(() => put('votes', `${now()}_${me}`, {uid: me, week: now(), choice}), 'Vote saved.'); };
+  if (choice && votingOpen()) attempt(() => put('votes', `${pollWeek()}_${me}`, {uid: me, week: pollWeek(), choice}), 'Vote saved.'); };
 $('rename').onclick = () => { const n = $('nick').value.trim(); if (n) attempt(() => put('players', me, {name: n}), 'Name saved.'); };
 const refresh = () => { render(); if (!dirty) fill(); };
 setInterval(() => { if (me) render(); }, 30000); // opens voting on time
@@ -336,9 +346,9 @@ $('send').onclick = send;
 const chatBox = open => {
   $('chat').classList.toggle('open', open); $('chat').inert = !open;
   $('chatopen').setAttribute('aria-expanded', open);
-  if (open) $('msgs').scrollTop = $('msgs').scrollHeight;
+  if (open) { $('msgs').scrollTop = $('msgs').scrollHeight; markUnread(); }
 };
-$('chatopen').onclick = () => chatBox(true);
+$('chatopen').onclick = $('chatnav').onclick = () => chatBox(true);
 $('chatclose').onclick = () => chatBox(false);
 document.addEventListener('keydown', e => { if (e.key === 'Escape') chatBox(false); });
 $('msg').onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) send(); };

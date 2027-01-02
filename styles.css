@@ -186,6 +186,8 @@ nav button.due{position:relative}
 nav button.due::after{content:"";position:absolute;top:6px;left:calc(50% + 10px);width:10px;height:10px;border-radius:50%;background:#e5484d;box-shadow:0 0 0 2px #fff}
 @media(min-width:701px){nav button.due::after{left:auto;right:4px}}
 
+#reminders .check{display:flex;justify-content:space-between;align-items:center;margin:10px 0 0}
+
 /* ---------- 6. Check-in (and switches) ---------- */
 .check{display:flex;gap:12px;align-items:center;min-height:52px;margin:0;padding:6px 12px;border-bottom:1px solid var(--line);cursor:pointer}
 .check:has(:checked){box-shadow:inset 4px 0 0 var(--accent)}

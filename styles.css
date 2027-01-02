@@ -310,3 +310,10 @@ nav button.due::after{content:"";position:absolute;top:6px;left:calc(50% + 10px)
   #account>*{margin:0}
   #chat{left:auto;right:20px;width:400px;max-width:none;height:min(600px,75vh);margin:0}
 }
+
+/* Wider than a phone: the stripes take only the free space between the logo and tabs, so they can't cover either */
+@media(min-width:701px){
+  header::after{position:static;order:1;flex:1 1 0;min-width:0;align-self:stretch;margin:-9px 0 -9px 24px;transform:none;
+    background:linear-gradient(114deg,transparent 0 24px,var(--accent) 24px 46px,transparent 46px 52px,var(--brand) 52px 67px,transparent 67px 73px,var(--rival) 73px 84px,transparent 84px)}
+  header nav{order:2}
+}

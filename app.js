@@ -73,7 +73,7 @@ function render() {
   $('pollform').hidden = !sunday || voting;
   const mine = entries.find(e => e.week === wk && e.uid === me);
   if (mine && document.activeElement !== $('ach') && !$('ach').value) $('ach').value = mine.text;
-  $('pollnote').textContent = sunday ? (voting ? 'Entries are locked. Vote before midnight Eastern: 1st +5, 2nd +3, 3rd +1.' : 'Submit by 3 pm Eastern. Voting opens then, or as soon as everyone has submitted.') : 'Opens Sunday. Last week’s results are below.';
+  $('pollnote').textContent = sunday ? (voting ? 'Entries are locked. Vote before midnight Eastern: 1st +3, 2nd +2, 3rd +1.' : 'Submit by 3 pm Eastern. Voting opens then, or as soon as everyone has submitted.') : 'Opens Sunday. Last week’s results are below.';
   const shown = sunday ? wk : Math.min(wk-1, WEEKS-1);
   const vote = votes.find(v => v.week === shown && v.uid === me)?.choice;
   $('ballot').innerHTML = entries.filter(e => e.week === shown)

@@ -55,7 +55,7 @@ nav button.on{color:var(--accent);border-bottom-color:var(--accent)}
   header nav{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:5;flex-wrap:nowrap;gap:0;padding:5px;border-radius:999px;
     background:linear-gradient(180deg,#ffffff8c,#ffffff52);-webkit-backdrop-filter:blur(14px) saturate(190%);backdrop-filter:blur(14px) saturate(190%);
     border:1px solid #ffffffb3;box-shadow:0 10px 30px #13294b40,0 0 0 1px #1e406b14,inset 0 1px 1px #fff,inset 0 -8px 16px #ffffff40}
-  header nav::before{content:"";position:absolute;top:5px;bottom:5px;left:5px;width:calc((100% - 10px)/4);border-radius:999px;
+  header nav::before{content:"";position:absolute;top:5px;bottom:5px;left:5px;width:calc((100% - 10px)/5);border-radius:999px;
     background:linear-gradient(180deg,#ffffffd9,#4b9cd340);box-shadow:0 3px 10px #2b79b540,inset 0 1px 1px #fff,inset 0 -2px 6px #4b9cd355;
     transition:transform .45s cubic-bezier(.34,1.4,.5,1)}
   header nav:has(button:nth-child(2).on)::before{transform:translateX(100%)}
@@ -68,6 +68,7 @@ nav button.on{color:var(--accent);border-bottom-color:var(--accent)}
   header nav [data-tab=log]{--icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M4%204h16v16H4zM8%2012l3%203%205-6%27/%3E%3C/svg%3E")}
   header nav [data-tab=league]{--icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M7%203h10v5a5%205%200%200%201-10%200zM7%205H3c0%204%202%205%204%205M17%205h4c0%204-2%205-4%205M12%2013v5M8%2021h8%27/%3E%3C/svg%3E")}
   header nav [data-tab=account]{--icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M12%2012a4%204%200%201%200%200-8%204%204%200%200%200%200%208zM4%2021c0-4%204-6%208-6s8%202%208%206%27/%3E%3C/svg%3E")}
+  header nav #chatnav{--icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M4%205h16v11H9l-5%204z%27/%3E%3C/svg%3E")}
   :root[data-theme=dark] header nav{background:linear-gradient(180deg,#3a4d7099,#1f2c4270);border-color:#ffffff33;box-shadow:0 10px 30px #0008,inset 0 1px 1px #ffffff59,inset 0 -8px 16px #ffffff0d}
   :root[data-theme=dark] header nav::before{background:linear-gradient(180deg,#ffffff38,#4b9cd34d);box-shadow:0 3px 10px #0006,inset 0 1px 1px #ffffff66}
   :root[data-theme=dark] header nav button.on{color:#fff}
@@ -273,7 +274,9 @@ nav button.due::after{content:"";position:absolute;top:6px;left:calc(50% + 10px)
 .msg small{display:block;color:inherit;font-size:.7rem;opacity:.75}
 #chat .row{padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
 #msg{flex:1;min-width:0;font-size:16px}
-@media(max-width:700px){#chatopen{bottom:calc(86px + env(safe-area-inset-bottom))}}
+@media(max-width:700px){#chatopen{display:none}}
+@media(min-width:701px){#chatnav{display:none}}
+#chatopen.due::after{content:"";position:absolute;top:-5px;right:-5px;width:12px;height:12px;border-radius:50%;background:#e5484d;box-shadow:0 0 0 2px #fff}
 
 /* ---------- 10. Desktop ---------- */
 @media(min-width:901px){

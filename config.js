@@ -17,3 +17,7 @@ export const ITEMS = [ // [id, label, points]
 ];
 
 export const DEADLINE = 15; // Sunday, 24-hour clock: 15 = 3 pm
+
+// Phone notifications: paste the "Web Push certificate" key from
+// Firebase console > Project settings > Cloud Messaging. It is safe to be public.
+export const VAPID = '';
